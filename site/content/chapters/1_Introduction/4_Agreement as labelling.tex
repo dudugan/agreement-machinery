@@ -111,7 +111,7 @@ for tree={l sep=28pt, s sep=24pt}
 Using dependency trees allows us to clearly represent that the operation can make distinctions based on which of its operands is the head, and which isn't -- distinctions that it must be able to make, assuming the category features of a head always project. We can represent the operation mathematically with the symbol \mg, taking its left operand to always represent the head, and its right operand to always represent the other element merged into the head.\footnote{I assume that there is no real linear order before linearization to confuse this with.} I assume for now that each feature type (e.g. category, number), which I'll call a `tier' borrowing from TSL agreement, can come with its own rules:
 
 \pex \a $ a \mg b = a \forall a, b$ \textit{always true for the category tier}
-    \a $ \null \mg b = b $ \textit{always true for the number tier}
+    \a $ \nt \mg b = b $ \textit{always true for the number tier}
 \xe 
 
 Now, for each merge step, on each tier, one such labelling rule must apply:
