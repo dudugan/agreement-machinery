@@ -2,8 +2,9 @@
 
     python3 thesis/build.py            # writes site/agreement-machinery.pdf
 
-The reading order comes from site/content/manifest.json: each part becomes a \\chapter and each of
-its files a \\section titled by the file's  %% title:  (headings inside a file move down one level).
+The structure comes from site/content/chapters/ (see site/pages.py): each numbered folder is a \\chapter (its
+0.tex is the chapter's opening text) and each of its numbered files a \\section titled
+by its file name (headings inside a file move down one level). abstract.tex becomes yale-thesis's abstract page.
 Every part and file appears, so the contents match the website's (part 2, file 3 is section 2.3);
 an undrafted file is just its heading and "Not yet drafted."
 The user's preamble (site/content/macros.tex) is loaded as is, and thesis/preamble.tex supplies the packages.
@@ -236,6 +237,33 @@ def transform(src):
     return demote(out)
 
 
+sys.path.insert(0, os.path.join(ROOT, "site"))
+import pages  # the book's structure, from the folders and file names in site/content/chapters (see site/pages.py)
+
+
+def page_order(manifest):
+    """(abstract path or None, [{title, intro, sections: [{title, id, path}]}]), paths under site/content.
+    Normally read from the chapter folders; a test manifest whose parts list "chapters" is used as is."""
+    if any("chapters" in p for p in manifest.get("parts", [])):
+        parts = []
+        for p in manifest["parts"]:
+            secs = []
+            for f in p.get("chapters", []):
+                path = os.path.join(SITE, f)
+                title = front_matter(open(path, encoding="utf-8").read()).get("title") if os.path.exists(path) else None
+                name = os.path.splitext(os.path.basename(f))[0]
+                secs.append({"title": title or name, "id": name, "path": f})
+            parts.append({"title": p.get("title", ""), "intro": None, "sections": secs})
+        return None, parts
+    o = pages.outline(os.path.join(SITE, "chapters"))
+    for problem in pages.problems(o):
+        print("warning:", problem)
+    parts = [{"title": p["title"], "intro": "chapters/" + p["intro"] if p["intro"] else None,
+              "sections": [{"title": pg["title"], "id": pg["id"], "path": "chapters/" + pg["file"]} for pg in p["pages"]]}
+             for p in o["parts"]]
+    return ("chapters/" + o["abstract"] if o["abstract"] else None), parts
+
+
 def main():
     # optional, for testing:  build.py [manifest.json [out.pdf]]
     global OUT
@@ -249,27 +277,35 @@ def main():
     shutil.copy(os.path.join(SITE, manifest["bibliography"]), os.path.join(BUILD, "refs.bib"))
     shutil.copy(os.path.join(SITE, manifest["macros"]), os.path.join(BUILD, "macros.tex"))
 
-    for part in manifest["parts"]:
-        for f in part["chapters"]:
-            path = os.path.join(SITE, f)
-            if os.path.exists(path):
-                EX_LABELS.update(re.findall(r"\\(?:dref|deftagex)\{([^}]*)\}", open(path, encoding="utf-8").read()))
+    abstract, parts = page_order(manifest)
+    every = [sec["path"] for p in parts for sec in p["sections"]] + [p["intro"] for p in parts if p["intro"]]
+    for f in every + ([abstract] if abstract else []):
+        path = os.path.join(SITE, f)
+        if os.path.exists(path):
+            EX_LABELS.update(re.findall(r"\\(?:dref|deftagex)\{([^}]*)\}", open(path, encoding="utf-8").read()))
+
+    def write(path, name):
+        """Translate one source file into the build folder; True if it has any text."""
+        src = open(os.path.join(SITE, path), encoding="utf-8").read()
+        open(os.path.join(BUILD, name + ".tex"), "w", encoding="utf-8").write(transform(src))
+        return not is_stub(src)
+
     body = []
-    for pi, part in enumerate(manifest["parts"], 1):
-        sections = []
-        for k, f in enumerate(part["chapters"], 1):
-            path = os.path.join(SITE, f)
-            if not os.path.exists(path):
+    for pi, part in enumerate(parts, 1):
+        body.append(rf"\setcounter{{chapter}}{{{pi - 1}}}\chapter{{{part['title']}}}")
+        if part["intro"] and write(part["intro"], f"chapter-{pi}"):   # 0.tex: the chapter's opening text
+            body.append(rf"\input{{chapter-{pi}}}")
+        for k, sec in enumerate(part["sections"], 1):
+            if not os.path.exists(os.path.join(SITE, sec["path"])):
                 continue
-            src = open(path, encoding="utf-8").read()
-            meta = front_matter(src)
-            name = os.path.splitext(os.path.basename(f))[0]
-            open(os.path.join(BUILD, name + ".tex"), "w", encoding="utf-8").write(transform(src))
-            stub = "\n" + r"\textit{Not yet drafted.}" if is_stub(src) else ""
+            drafted = write(sec["path"], sec["id"])
             # the counter keeps a section's website number even if an earlier file is missing
-            sections.append(rf"\setcounter{{section}}{{{k - 1}}}\section{{{meta.get('title', name)}}}" + "\n" + rf"\input{{{name}}}" + stub)
-        body.append(rf"\setcounter{{chapter}}{{{pi - 1}}}\chapter{{{part.get('title', '')}}}")
-        body.extend(sections)
+            body.append(rf"\setcounter{{section}}{{{k - 1}}}\section{{{sec['title']}}}" + "\n" + rf"\input{{{sec['id']}}}"
+                        + ("" if drafted else "\n" + r"\textit{Not yet drafted.}"))
+    abstract_tex = ""
+    if abstract and os.path.exists(os.path.join(SITE, abstract)):  # shown even while empty, so its place is visible
+        write(abstract, "abstract")
+        abstract_tex = r"\begin{thesisabstract}\input{abstract}\end{thesisabstract}"
 
     # phonetic characters Latin Modern doesn't have: set them in Charis SIL (see preamble.tex)
     text = "".join(open(os.path.join(BUILD, f), encoding="utf-8").read() for f in os.listdir(BUILD) if f.endswith(".tex"))
@@ -290,6 +326,7 @@ def main():
 \institution{{{tp['institution']}}}
 \date{{{tp['date']}}}
 \begin{{document}}
+{abstract_tex}
 \maketitle
 \begin{{singlespace}}\tableofcontents\end{{singlespace}}
 {chr(10).join(body)}

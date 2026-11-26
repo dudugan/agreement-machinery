@@ -1,0 +1,52 @@
+Since it was proposed in \citet{chomsky2001}, Probe-Goal agreement has been the most prominent framework for analyzing syntactic agreement. In it, one syntactic object (the \textbf{probe}) is specified as having an `uninterpretable' feature, and another (the \textbf{goal}) is specified as having an `interpretable' version of this feature. 
+
+In the example from the previous section, the probe is taken to be the tense head, which initially has uninterpretable phi features -- in other words, it \textit{wants} phi features. The goal would be the noun \textit{bowl}, which has interpretable phi features -- third-person singular. 
+
+\ex
+\begin{forest}
+[\textit{seems\ldots}\feat{u\ph}, name=probe
+  [\textit{bowl}\feat{\ph: 3sg}, name=goal
+    [\textit{the}, name=the]
+    [\textit{bought}, name=bought
+      [\textit{cousins}
+        [\textit{my}, name=my]]]]
+  [\textit{quietly}, name=quietly]]
+\node[right=4pt, font=\small, text=blue] at (probe.east) {\textit{probe}};
+\node[left=4pt, font=\small, text=blue] at (goal.west) {\textit{goal}};
+\end{forest}
+\xe
+
+The process of agreement starts on the probe. For each uninterpretable feature, it looks down throughout the tree, searching for the nearest syntactic object with an interpretable version of that feature. Eventually it finds the goal \textit{bowl}. Then, it `values' its own uninterpretable features with the feature values of \textit{bowl} (third-person singular), making its own feature uninterpretable no longer. 
+
+\ex
+\begin{forest}
+[\textit{seems\ldots}\feat{u\ph}, name=probe
+  [\textit{bowl}\feat{\ph: 3sg}, name=goal
+    [\textit{the}, name=the]
+    [\textit{bought}, name=bought
+      [\textit{cousins}
+        [\textit{my}, name=my]]]]
+  [\textit{quietly}, name=quietly]]
+\draw[->, blue, thick] (probe.west) to[out=180, in=90] node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=2pt]{1} (goal.north);
+\draw[->, red, thick, dashed] (goal.west) to[out=180, in=150, looseness=1.5] node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, solid, left=2pt]{2} (probe.north west);
+\end{forest}
+\xe
+
+This process occurs before a syntax tree is sent to the interfaces -- if it is sent to the interfaces with any uninterpretable features remaining, the derivation crashes. 
+
+What is most important for the present thesis is that we can think of Probe-Goal agreement in the following way. For every two elements that agree, we can draw a line between these two elements on the tree:
+
+\ex
+\begin{forest}
+[\textit{seems\ldots}\feat{u\ph}, name=probe
+  [\textit{bowl}\feat{\ph: 3sg}, name=goal
+    [\textit{the}, name=the]
+    [\textit{bought}, name=bought
+      [\textit{cousins}
+        [\textit{my}, name=my]]]]
+  [\textit{quietly}, name=quietly]]
+\draw[blue, line width=2.5pt, opacity=0.5] (probe.south) -- (goal.north);
+\end{forest}
+\xe
+
+Crucially, this line must be able to be defined by having one endpoint at an uninterpretable version of a feature, and another endpoint at the nearest interpretable version of that feature. 

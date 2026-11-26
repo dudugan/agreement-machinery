@@ -9,7 +9,7 @@ every push (see `.github/workflows/pages.yml`).
   Title-page details are at the top of `build.py`.
 - **Packages:** `preamble.tex`: expex, forest (linguistics library), TikZ, multicols, paracol, and biblatex
   in the Unified Style Sheet for Linguistics. Your own macros come from `site/content/macros.tex`.
-- **Chapters** follow `manifest.json`: each part becomes a `\chapter` and each of its pages a `\section`,
+- **Chapters** follow the folders in `site/content/chapters/` (see `site/README.md`): each numbered folder becomes a `\chapter` (its `0.tex` right after the heading) and each of its numbered files a `\section`, titled by the file name; `abstract.tex` becomes yale-thesis's abstract page, before the title page;
   with headings inside a page moved down one level, so the contents match the website's (part 2, page 3
   is section 2.3). A page with no text yet appears as its heading and "Not yet drafted."
 - **Website-only notation** is translated before compiling:

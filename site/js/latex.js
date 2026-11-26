@@ -42,7 +42,7 @@ const MSYM={
   Rightarrow:"⇒",Leftarrow:"⇐",Longrightarrow:"⟹",longrightarrow:"⟶",mapsto:"↦",uparrow:"↑",downarrow:"↓",rightsquigarrow:"⇝",
   times:"×",circ:"∘",bigcirc:"○",cdot:"·",bullet:"•",pm:"±",mp:"∓",neq:"≠",ne:"≠",leq:"≤",le:"≤",geq:"≥",ge:"≥",approx:"≈",sim:"∼",equiv:"≡",
   in:"∈",notin:"∉",ni:"∋",subset:"⊂",supset:"⊃",subseteq:"⊆",supseteq:"⊇",cup:"∪",cap:"∩",setminus:"∖",forall:"∀",exists:"∃",
-  neg:"¬",lnot:"¬",wedge:"∧",land:"∧",vee:"∨",lor:"∨",infty:"∞",prime:"′",ast:"∗",star:"⋆",dagger:"†",ddagger:"‡",
+  neg:"¬",lnot:"¬",wedge:"∧",curlywedge:"⋏",curlyvee:"⋎",null:"",land:"∧",vee:"∨",lor:"∨",infty:"∞",prime:"′",ast:"∗",star:"⋆",dagger:"†",ddagger:"‡",
   ldots:"…",dots:"…",cdots:"⋯",vdots:"⋮",mid:"∣",vert:"|",Vert:"‖",backslash:"\\",partial:"∂",nabla:"∇",sqcup:"⊔",oplus:"⊕",
   otimes:"⊗",top:"⊤",bot:"⊥",vdash:"⊢",models:"⊨",checkmark:"✓",square:"□",Box:"□",Diamond:"◇",triangle:"△",
   "{":"{","}":"}","#":"#","%":"%","&":"&","_":"_","$":"$",",":" ",";":" ",":":" ","!":"",quad:"  ",qquad:"    "," ":" ",
@@ -163,7 +163,7 @@ class Parser {
     const c=this.peek();
     if(c===undefined) return "";
     if(c==="{") return this.readGroupAt();
-    if(c==="\\"){ let j=this.i+1; if(/[a-zA-Z@]/.test(this.s[j])) while(/[a-zA-Z@]/.test(this.s[j])) j++; else j++; const t=this.s.slice(this.i,j); this.i=j; return t; }
+    if(c==="\\"){ let j=this.i+1; if(/[a-zA-Z@]/.test(this.s[j]||"")) while(/[a-zA-Z@]/.test(this.s[j]||"")) j++; else j++; const t=this.s.slice(this.i,j); this.i=j; return t; }
     this.i++; return c;
   }
   readOpt(attached=false){
@@ -297,6 +297,7 @@ function assemble(out, mode){
   if(mode==="inline") return out.replace(new RegExp(PAR,"g")," ").replace(new RegExp(BS+"|"+BE,"g"),"").trim();
   const hasBlock=out.includes(BS), hasPar=out.includes(PAR);
   if(mode==="auto" && !hasBlock && !hasPar) return out.trim();
+  if(hasBlock) out=diagramRows(out);
   const BR_END=/(?:\s*<br>)+\s*$/, BR_START=/^\s*(?:<br>\s*)+/;
   const segs=out.split(new RegExp("("+BS+"[\\s\\S]*?"+BE+")"));
   const wrap=t=> mode==="auto"&&!hasPar ? `<div class="ln">${t}</div>` : `<p>${t}</p>`;
@@ -320,6 +321,17 @@ function assemble(out, mode){
     });
   }
   return html;
+}
+
+/* Diagrams in the same paragraph sit side by side, as LaTeX's forest and tikzpicture boxes do
+   ("\begin{forest}…\end{forest} \qquad$\rightarrow$\qquad \begin{forest}…\end{forest}"). */
+function diagramRows(out){
+  const DG=BS+'<div class="diagram[^"]*" data-dg="[^"]*"></div>'+BE, GAP="[^"+PAR+BS+BE+"]*?";
+  return out.replace(new RegExp(DG+"(?:"+GAP+DG+")+","g"), run=>{
+    const parts=run.split(new RegExp("("+BS+"[\\s\\S]*?"+BE+")")).filter((x,k)=>k%2===1||x.trim()||x.length);
+    const html=parts.map(x=>x.startsWith(BS)?x.slice(1,-1):(x.replace(/<br>/g,"").trim()?`<span class="dgsep">${x.trim()}</span>`:"")).join("");
+    return block(`<div class="dgrow">${html}</div>`);
+  });
 }
 
 /* ---------- accents ---------- */
@@ -408,6 +420,7 @@ class MathParser extends Parser {
       case "left": case "right": case "big": case "Big": case "bigg": case "Bigg": case "bigl": case "bigr": case "Bigl": case "Bigr": case "displaystyle": case "scriptstyle": case "limits": case "nolimits": return "";
       case "xspace": return "";
       case "ensuremath": case "mathord": return new MathParser(this.readArg(),st,this.ctx).parse();
+      case "raisebox": { this.readArg(); this.readOpt(); this.readOpt(); return T(); }
       case "mathbin": case "mathrel": return ` ${new MathParser(this.readArg(),st,this.ctx).parse()} `;
     }
     if(MSYM[name]!==undefined) return esc(MSYM[name]);
@@ -498,6 +511,7 @@ const BUILTIN={
   text: wrap("span"), mbox: wrap("span"), hbox: wrap("span"), makebox: p=>{ p.readOpt(); p.readOpt(); return wrap("span")(p); },
   textfeat: wrap("span","feat"),
   ensuremath: p=>mathToHtml(p.readArg(),p.st,p.ctx),
+  raisebox: p=>{ p.readArg(); p.readOpt(); p.readOpt(); return convert(p.readArg(),p.st,p.ctx,"inline"); },
   // \includegraphics[width=0.6\linewidth]{images/x.png}: paths are relative to content/
   includegraphics: p=>{ const o=p.readOpt()||""; const f=p.readArg().trim(); const w=o.match(/width\s*=\s*([\d.]+)\s*\\(?:line|text)width/);
     return `<img class="graphic" src="content/${esc(f)}" alt=""${w?` style="width:${Math.min(100,parseFloat(w[1])*100)}%"`:""}>`; },

@@ -4,3 +4,4 @@ __pycache__/
 site/agreement-machinery.pdf
 thesis/build/
 site/pdf-build.txt
+site/content/chapters/index.json

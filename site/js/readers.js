@@ -106,7 +106,8 @@ function place(notes){
   top.forEach(n=>{
     // a deleted note stays only while it has replies; replies to a note that isn't shown aren't shown either
     if(n.deleted && !(replies[n.id]||[]).length) return;
-    (byPage[n.page]=byPage[n.page]||[]).push(n);
+    const pg=(window.AMRedirects||{})[n.page]||n.page; // a note left on a page that has since been renamed
+    (byPage[pg]=byPage[pg]||[]).push(n);
   });
   for(const sec of document.querySelectorAll(".page")){
     const page=sec.dataset.page, list=byPage[page]||[];

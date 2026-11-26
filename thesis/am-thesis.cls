@@ -3,7 +3,7 @@
 %% Adapted from yale-thesis.cls by Jackson Petty (https://github.com/jopetty/yale-thesis, MIT licence,
 %% see LICENSE-yale-thesis): the same report-class layout, 12pt Computer Modern, letter paper,
 %% 1.5in binding margin, double spacing and microtype. The title page states this project's details
-%% instead of the GSAS doctoral wording, and no abstract file is required.
+%% instead of the GSAS doctoral wording. The abstract page is yale-thesis's, unchanged.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{am-thesis}[2026/11/01 Agreement Machinery thesis class]
 
@@ -53,5 +53,24 @@
       Copyright \textcopyright{} \@date{} by \@author\\
       All rights reserved.
     \end{center}\end{singlespace}
+  \end{titlepage}
+}
+
+%% the abstract page, exactly as yale-thesis: before the title page, headed by the title, author and date
+\newenvironment{thesisabstract}{%
+  \begin{titlepage}
+  \begin{singlespace}
+  \begin{center}
+    Abstract
+    \par\vspace{1em}
+    \@title
+    \par\vspace{1em}
+    \@author
+    \par\vspace{1em}
+    \@date
+    \par\vspace{1em}
+  \end{center}
+  \end{singlespace}
+}{%
   \end{titlepage}
 }

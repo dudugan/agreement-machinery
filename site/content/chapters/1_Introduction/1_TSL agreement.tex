@@ -1,0 +1,65 @@
+
+The dominant framework in theoretical linguistics since around 2000 has been \textbf{the Minimalist Program}, which seeks to reduce the number of explanatory mechanisms for narrowly characterizing the ways natural languages can be. 
+
+One tempting rule is to say that all phenomena in language are \textbf{strictly local}. This means that one linguistic object can only influence another if the two are right next to each other. For example, rules like \Next[a] are common across language, but rules like \Next[b] are unheard of:
+
+\pex \a When a root starts with `p-' and its prefix ends with `-n', change the last sound of the prefix to `-m' instead. (This is why we have \textit{i\textbf{n-t}olerable} but \textit{i\textbf{m-p}ossible}.)
+    \a When a root starts with `p-' and its suffix starts with `n-', change the first sound of the suffix to `m-' instead. (This would be like if we got \textit{\textbf{t}olerable-\textbf{n}ess} but \textit{\textbf{p}ossible-\textbf{m}ess}.)
+\xe 
+
+Intuitively, the reason why \Last[a] is possible is because the two linguistic objects interacting are right next to each other. Yet there are some parts of language -- notably, agreement -- that are on the surface not local. For example, \Next[a] is perfectly grammatical, despite the verb \textit{seems} agreeing with its subject \textit{the bowl} across an intervening adverb \textit{quietly}:
+
+\ex The bowl quietly seems to be thriving. \xe 
+
+TSL agreement deals with this problem by making strict locality \textbf{tier-based}. Roughly, we can take the subset of the words in the sentence which we think are relevant to agreement -- maybe all the nouns and verbs -- and remove everything else, to produce an `agreement tier':
+
+\ex $\rightarrow$ bowl seems \xe 
+
+The hypothesis is that all agreement processes should be strictly local \textit{on this tier}. Once \textit{quietly} has been removed, the verb and its subject are together again. 
+
+What about sentences like \Next[a], where leaving all of the nouns and verbs on the agreement tier doesn't get rid of the necessary intervening material?
+
+\pex \a The bowl my cousins bought quietly seems to be thriving. 
+    \a $\rightarrow$ bowl cousins seems \xe 
+
+Here the closest noun to the verb \textit{seems} is \textit{cousins}, which should prompt plural agreement - \textit{seem}. 
+
+The way around this is to calculate TSL agreement over dependency trees instead of strings. Then, if we leave only the nouns and verbs on the agreement tier, \textit{bowl} and \textit{seems} are still right next to each other, with \textit{cousins} stranded beneath:
+
+\ex
+\begin{forest}
+[\textit{seems\ldots}, name=probe
+  [\textit{bowl}, name=goal
+    [\textit{the}, name=the]
+    [\textit{bought}, name=bought
+      [\textit{cousins}
+        [\textit{my}, name=my]]]]
+  [\textit{quietly}, name=quietly]]
+\end{forest}
+\qquad$\rightarrow$\qquad
+\begin{forest}
+[\textit{seems\ldots}
+  [\textit{bowl}
+    [\textit{cousins}]]]
+\end{forest}
+\xe
+
+Viewed in this way, TSL agreement essentially is a method of removing structure from trees. For every two elements which agree, a tier constructor must remove every node between these elements:
+
+\ex
+\begin{forest}
+[\textit{seems\ldots}, name=probe
+  [\textit{bowl}, name=goal
+    [\textit{the}, name=the]
+    [\textit{bought}, name=bought
+      [\textit{cousins}
+        [\textit{my}, name=my]]]]
+  [\textit{quietly}, name=quietly]]
+\draw[dashed, gray] (the.north west) rectangle (the.south east);
+\draw[dashed, gray] (bought.north west) rectangle (bought.south east);
+\draw[dashed, gray] (my.north west) rectangle (my.south east);
+\draw[dashed, gray] (quietly.north west) rectangle (quietly.south east);
+\end{forest}
+\xe
+
+This basic structure is important, because it is similar to the basic structure of another, more prominent, framework for syntactic agreement: Probe-Goal agreement. 

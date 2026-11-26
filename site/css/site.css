@@ -332,6 +332,10 @@ blockquote{margin:0 0 16px 1.4em;font-size:17.5px;color:#4a4237}
 .lnrow{display:flex;align-items:baseline;gap:.45em}
 .lnrow > .lead{flex:none}
 .lnrow > .glossblock,.lnrow > .diagram{margin:0;min-width:0}
+/* trees side by side (several diagrams in one paragraph) */
+.dgrow{display:flex;align-items:center;gap:.9em;flex-wrap:wrap;margin:6px 0}
+.dgrow > .diagram{margin:0;min-width:0;flex:0 1 auto}
+.dgrow > .dgsep{flex:none}
 .cols p{margin:0;text-align:left;font-size:18px;line-height:1.5}
 /* example previews show the example at full width, as long as it fits on screen */
 .pop.ex-pop{max-width:calc(100vw - 32px)}

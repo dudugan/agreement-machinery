@@ -14,33 +14,42 @@ Then open http://localhost:8765. The page has to be served over http; opening `i
 
 | File | What it is |
 | --- | --- |
-| `content/manifest.json` | reading order (parts → pages), the list of phenomena, the categories, and the names of the feature symbols. Each part is a chapter of the thesis and each page a section of it, numbered like 2.3 |
+| `content/manifest.json` | the categories, the Supabase connection for reader notes, and `redirects` (old page addresses → current ones) |
 | `content/macros.tex` | your preamble. Every `\newcommand` here is expanded exactly as LaTeX would, and macros in this file override the site's built-ins |
 | `content/refs.bib` | The Bibliography (natbib-style `\citet`, `\citep`, `\citealt`, `\citeyear`, …) |
 | `content/summaries/<key>.tex` | The Encyclopedia: your summary of each reading in `refs.bib`, one file per bib key. A missing or empty file shows as "no summary yet". Put the TL;DR in `\begin{abstract}…\end{abstract}`; images go in `content/images/` and are included with `\includegraphics[width=0.6\linewidth]{images/…}` |
-| `content/chapters/*.tex` | one file per page (a section in the PDF) |
-| `content/phenomena/*.tex` | one file per entry of the old, archived encyclopedia (hidden from the site) |
+| `content/chapters/` | the book: `abstract.tex`, then one numbered folder per chapter holding its sections (see **The book's structure** below) |
+
+## The book's structure
+
+Everything about the book's structure comes from the folders and file names in `content/chapters/`:
+
+```
+chapters/
+  abstract.tex                               the abstract (first on the site; its own page before the title page in the PDF)
+  1_Introduction/                            chapter 1, "Introduction"
+    0.tex                                    the chapter's opening text, before its first section (may stay empty)
+    1_Agreement as a local phenomenon.tex    section 1.1, "Agreement as a local phenomenon"
+    2_Tier-based strict locality.tex         section 1.2
+  2_The Labelling Algorithm/
+    …
+```
+
+- The **number** before the underscore sets the order. Numbers sort as numbers (10 comes after 9), and gaps are fine: sections are numbered 2.1, 2.2, … in order, whatever the file numbers are.
+- The rest of the name is the **title**, exactly as written: capitals, hyphens and spaces included. There's no separate title line, so a title and its file name can't disagree. To retitle a section, rename its file.
+- A section's **web address** is its title in lower case with dashes (`#tier-based-strict-locality`), and readers' notes are attached to it. If you rename a section and want old links and notes to follow it, add `"old-address": "new-address"` to `"redirects"` in `manifest.json`.
+- A chapter's **`0.tex`** becomes a page of its own ("Chapter 3") only once it has text in it.
+- To **add a section**, create e.g. `3_Initial case studies/4_Some new study.tex`. To **add a chapter**, create a folder like `10_Afterword/`.
+- **Anything without a number** (stray files or folders in `chapters/`) isn't in the book; `content/unpublished/` is the place for drafts.
+
+The website reads the outline from `content/chapters/index.json`, which `site/pages.py` writes. The preview server and GitHub write it for you, so you never need to edit it.
 
 ## Metadata blocks
 
-The first lines of each file, written as `%%` comments so the file still compiles:
+A section can start with `%%` lines (comments, so the file still compiles). The only one used is its category, for the sidebar's By Category view:
 
 ```latex
-%% title: Agree and the Probe
-%% category: theories          % languages | properties | phenomena | theories
-```
-
-Phenomena use the same format:
-
-```latex
-%% type: phenomenon
-%% name: English Subject-Verb Agreement
-%% language: English
-%% probe: T
-%% goal: subject DPs
-%% features: \#, $\pi$
-%% blockers: --                 % "--" means none known
-%% discussed: sec:basic         % one or more \label keys, comma-separated
+%% category: theories          % definitions | properties | phenomena | theories | misc
 ```
 
 A page's synopsis is its `abstract` environment. A `\label` placed before the first `\section` labels the page itself, so `\ref{ch:agree}` prints its number, e.g. "2.3". A `\section` inside a page is numbered 2.3.1 (it becomes a `\subsection` in the PDF).

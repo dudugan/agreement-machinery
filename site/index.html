@@ -17,7 +17,6 @@
       </div>
       <nav class="tabs">
         <a data-tab="machinery" class="on" data-go="introduction">The Machinery</a>
-        <a data-tab="encyclopedia" data-go="encyclopedia" hidden>Old Encyclopedia</a><!-- archived; remove "hidden" to bring it back -->
         <a data-tab="summaries" data-go="summaries">The Encyclopedia</a>
         <a data-tab="bibliography" data-go="bibliography">The Bibliography</a>
         <a data-tab="about" data-go="about">About</a>
@@ -44,31 +43,6 @@
   <aside class="side" id="side"></aside>
   <main id="pages">
   <div id="loading" class="loading">transducing…</div>
-
-  <section class="page" data-page="encyclopedia"><div class="single shelf">
-    <h1 class="title">Old Encyclopedia</h1>
-    <div class="meta" id="enc-meta"></div>
-    <div class="enc-tools">
-      <input class="search enc-search" id="enc-q" placeholder="specify ahead…">
-      <div class="enc-feats" id="enc-feats"></div>
-    </div>
-    <div class="stack-head" id="stack-head">
-      <button data-k="name">Phenomenon</button><button data-k="lang">Language</button><button data-k="probe">Probe</button>
-      <button data-k="goal">Goal</button><button data-k="feats">Features</button><button data-k="block">Blockers</button>
-    </div>
-    <div class="stack" id="stack"></div>
-    <svg class="plank" id="plank" viewBox="0 0 1000 18" preserveAspectRatio="none"></svg>
-    <div class="legend" id="enc-legend"></div>
-  </div></section>
-
-  <section class="page" data-page="phen"><div class="single">
-    <p class="crumb"><a class="back" data-go="encyclopedia">← Old Encyclopedia</a></p>
-    <h1 class="title" id="ph-title"></h1>
-    <div class="meta" id="ph-meta"></div>
-    <div class="card" id="ph-card"></div>
-    <article id="ph-body"></article>
-    <div class="chapnav" id="ph-nav"></div>
-  </div></section>
 
   <section class="page" data-page="summaries"><div class="single">
     <h1 class="title">The Encyclopedia</h1>

@@ -18,31 +18,37 @@ const [macroSrc, bibSrc]=await Promise.all([text(BASE+manifest.macros).catch(()=
 const st=LaTeX.makeState(LaTeX.parseMacros(macroSrc));
 const bib=LaTeX.parseBib(bibSrc, st);
 
-// each part is a chapter of the thesis and each file a section of it, numbered "part.section" (e.g. 2.3)
-const chapters=[]; // {id,file,part,n}
-manifest.parts.forEach((p,pi)=>p.chapters.forEach((f,k)=>chapters.push({file:f, part:pi, n:`${pi+1}.${k+1}`})));
-const slug=f=>f.replace(/^.*\//,"").replace(/\.tex$/,"");
-const [chapSrc, phenSrc]=await Promise.all([
-  Promise.all(chapters.map(c=>text(BASE+c.file).catch(()=>null))),
-  Promise.all((manifest.phenomena||[]).map(f=>text(BASE+f).catch(()=>null))),
-]);
+// The book's structure comes from content/chapters/ (see site/pages.py): numbered chapter folders
+// ("2_The Labelling Algorithm/"), each with an optional 0.tex (the chapter's opening text) and numbered
+// section files whose names are their titles ("3_Forward and backward passes.tex"), plus abstract.tex.
+// The outline is content/chapters/index.json, made by site/pages.py (the preview server and GitHub do this).
+const slug=f=>f.replace(/^.*\//,"").replace(/\.tex$/,""); // only used for the summaries' and old files' ids
+let outline={abstract:null, parts:[]};
+try { outline=await (await fetch(BASE+"chapters/index.json",{cache:"no-cache"})).json(); }
+catch(_){ $("#loading").innerHTML=`Could not load <code>content/chapters/index.json</code>. Run the site with <code>python3 site/serve.py</code> (see README).`; return; }
+manifest.parts=outline.parts.map(p=>({title:p.title})); // the rest of the app reads part titles from here
+const REDIRECT=manifest.redirects||{}; // old page addresses → current ones, so old links and notes still work
+window.AMRedirects=REDIRECT;
+const chapters=[]; // {id,file,part,n,title,kind}
+if(outline.abstract) chapters.push({id:"abstract", file:"chapters/"+outline.abstract, part:-1, n:"", title:"Abstract", kind:"abstract"});
+outline.parts.forEach((p,pi)=>{
+  if(p.intro) chapters.push({id:p.id, file:"chapters/"+p.intro, part:pi, n:`${pi+1}`, title:p.title, kind:"intro"});
+  p.pages.forEach((pg,k)=>chapters.push({id:pg.id, file:"chapters/"+pg.file, part:pi, n:`${pi+1}.${k+1}`, title:pg.title, kind:"section"}));
+});
+let chapSrc=await Promise.all(chapters.map(c=>text(BASE+encodeURI(c.file)).catch(()=>null)));
+{ const keep=chapters.map((c,i)=>c.kind!=="intro" || !!(chapSrc[i]||"").replace(/(^|[^\\])%.*$/gm,"$1").trim());
+  for(let i=chapters.length-1;i>=0;i--) if(!keep[i]){ chapters.splice(i,1); chapSrc.splice(i,1); } }
 
 const META={}, DOCS=[];
+// "Abstract", "Chapter 2" (a chapter's opening text) or "Section 2.3"
+const kindLabel=m=>m.kind==="abstract"?"Abstract":m.kind==="intro"?`Chapter ${m.n}`:`Section ${m.n}`;
 chapters.forEach((c,i)=>{
-  c.id=slug(c.file);
   const src=chapSrc[i]??"";
   const doc=LaTeX.parseDocument(c.id, src, st, c.n);
   const m=doc.meta;
-  META[c.id]={title:m.title||cap(c.id.replace(/-/g," ")), cat:cap(m.category||""), catKey:(m.category||"").toLowerCase(), n:c.n, part:c.part, file:c.file, doc,
+  META[c.id]={title:c.title, kind:c.kind, cat:cap(m.category||""), catKey:(m.category||"").toLowerCase(), n:c.n, part:c.part, file:c.file, doc,
     missing:chapSrc[i]==null, stub:!strip(doc.html)};
   DOCS.push([c.id, META[c.id].title, META[c.id].catKey]);
-});
-const PHEN=[];
-(manifest.phenomena||[]).forEach((f,i)=>{
-  const src=phenSrc[i]; if(src==null){ st.warnings.push("missing phenomenon file "+f); return; }
-  const id=slug(f);
-  const doc=LaTeX.parseDocument("ph-"+id, src, st, 0);
-  PHEN.push({id, doc});
 });
 // the Encyclopedia: one summary per reading in the bibliography, in content/summaries/<key>.tex
 const SUMDIR=manifest.summaries||"summaries/";
@@ -53,13 +59,6 @@ bibKeys.forEach((k,i)=>{ const doc=LaTeX.parseDocument("sum-"+k, sumSrc[i]??"", 
   SUM[k]={key:k, doc, file:SUMDIR+k+".tex", missing:sumSrc[i]==null}; });
 LaTeX.resolve(st, bib, id=>META[id]?{n:META[id].n, title:META[id].title}:{n:null,title:""});
 const conv=s=>LaTeX.convert(s||"", st, {}, "inline");
-PHEN.forEach(p=>{ const m=p.doc.meta;
-  p.name=conv(m.name||p.id); p.lang=conv(m.language||""); p.probe=conv(m.probe||""); p.goal=conv(m.goal||"");
-  p.featsRaw=(m.features||"").split(",").map(s=>s.trim()).filter(Boolean); p.feats=p.featsRaw.map(conv); p.featText=p.feats.map(strip);
-  const none=/^(--+|—|–|none|-)$/.test((m.blockers||"").trim());
-  p.block=none?"—":conv(m.blockers||""); p.noBlock=none;
-  p.discussed=(m.discussed||"").split(",").map(s=>s.trim()).filter(Boolean);
-});
 const docOf=id=>META[id]?.doc;
 Object.values(SUM).forEach(r=>{ r.empty=!strip(r.doc.html)&&!strip(r.doc.abstract); });
 const READ=Object.values(bib).sort((a,b)=>a.sortKey.localeCompare(b.sortKey)).map(e=>SUM[e.key]);
@@ -75,9 +74,9 @@ chapters.forEach((c,i)=>{
   const notes=d.notes.map(n=>`<div class="note ${n.kind==="fn"?"fn":"com"}" data-n="${n.id}"><span class="k">${n.kind==="fn"?n.n:"◆"}</span><div>${n.html}<br><span class="tag">${n.kind==="fn"?"footnote":"comment"}</span></div></div>`).join("");
   const sec=document.createElement("section");
   sec.className="page"; sec.dataset.page=c.id;
-  const stats=[`section ${c.n} · ${manifest.parts[c.part].title}`, d.examples?`${d.examples} example${d.examples>1?"s":""}`:null, d.diagramCount?`${d.diagramCount} diagram${d.diagramCount>1?"s":""}`:null, d.notes.length?`${d.notes.length} note${d.notes.length>1?"s":""}`:null].filter(Boolean).join(" · ");
+  const stats=[c.kind==="abstract"?"abstract":c.kind==="intro"?`chapter ${c.n}`:`section ${c.n} · ${manifest.parts[c.part].title}`, d.examples?`${d.examples} example${d.examples>1?"s":""}`:null, d.diagramCount?`${d.diagramCount} diagram${d.diagramCount>1?"s":""}`:null, d.notes.length?`${d.notes.length} note${d.notes.length>1?"s":""}`:null].filter(Boolean).join(" · ");
   sec.innerHTML=`<div class="pagegrid"><article>
-      <p class="crumb">${M.cat?M.cat+" · ":""}Section ${c.n}</p>
+      <p class="crumb">${M.cat?M.cat+" · ":""}${kindLabel(M)}</p>
       <h1 class="title">${M.title}</h1>
       <div class="meta">${stats}</div>
       ${d.abstract?`<div class="abstract"><span class="lbl">Tl;dr</span>${d.abstract}</div>`:""}
@@ -95,7 +94,7 @@ chapters.forEach((c,i)=>{
 /* ---------- bibliography page ---------- */
 (function buildBib(){
   const citedIn={};
-  const allDocs=[...chapters.map(c=>META[c.id].doc), ...PHEN.map(p=>p.doc)];
+  const allDocs=chapters.map(c=>META[c.id].doc);
   allDocs.forEach(d=>d.cites.forEach(c=>{ (citedIn[c.key]=citedIn[c.key]||new Map()).set(d.id+"|"+(c.sec?c.sec.id:""), {d, sec:c.sec}); }));
   const entries=Object.values(bib).sort((a,b)=>a.sortKey.localeCompare(b.sortKey));
   let html="", letter="";
@@ -103,7 +102,6 @@ chapters.forEach((c,i)=>{
     const L=strip(e.short)[0]?.toUpperCase()||"?";
     if(L!==letter){ letter=L; html+=`<li class="letter">${L}</li>`; }
     const where=[...(citedIn[e.key]||new Map()).values()].map(({d,sec})=>{
-      if(d.id.startsWith("ph-")){ const p=PHEN.find(x=>"ph-"+x.id===d.id); return `<a data-go="ph:${p.id}">${strip(p.name)}</a>`; }
       const M=META[d.id]; return `<a data-go="${d.id}"${sec?` data-to="${sec.id}"`:""}>§${sec&&sec.num?sec.num:M.n}</a>`; }).join(" ");
     const sum=SUM[e.key].empty?`<a class="nosum" data-go="sum:${e.key}">no summary yet</a>`:`<a data-go="sum:${e.key}">summary</a>`;
     html+=`<li id="bib-${e.key}">${e.html}<span class="by">${where?`cited in ${where}`:"not cited yet"} · ${sum}</span></li>`;
@@ -150,7 +148,8 @@ function renderSide(){
   const match=([id,t])=>!q||t.toLowerCase().includes(q)||strip(SYN[id]||"").toLowerCase().includes(q);
   const li=([id,t])=>`<li><a data-go="${id}" class="${id===current?"on":""}${META[id].stub?" stub":""}"><span class="n">${META[id].n}</span>${t}</a></li>`;
   let h="";
-  if(mode==="order"){ PARTS.forEach((name,i)=>{ const docs=DOCS.filter(d=>META[d[0]].part===i && match(d));
+  if(mode==="order"){ if(META.abstract && match(["abstract","Abstract"])) h+=`<ol class="untitled">${li(["abstract","Abstract"])}</ol>`;
+    PARTS.forEach((name,i)=>{ const docs=DOCS.filter(d=>META[d[0]].part===i && match(d));
     if(docs.length) h+=`${name?`<h4><span class="rn">${i+1}</span>${name}</h4>`:""}<ol${name?"":' class="untitled"'}>${docs.map(li).join("")}</ol>`; }); }
   else CATS.forEach(c=>{ const docs=DOCS.filter(d=>d[2]===c && match(d)); if(docs.length) h+=`<h4>${cap(c)}</h4><ol>${docs.map(li).join("")}</ol>`; });
   side.innerHTML=h||`<div class="empty">nothing matches “${LaTeX.esc(q)}”</div>`;
@@ -162,106 +161,15 @@ const menubtn=$("#menubtn");
 function setMenu(open){ document.body.classList.toggle("sideopen",open); menubtn.textContent=open?"× Contents":"☰ Contents"; }
 menubtn.onclick=()=>setMenu(!document.body.classList.contains("sideopen"));
 
-/* ---------- encyclopedia ---------- */
-const FEAT=manifest.features||{};
-function rng(seed){ let x=seed*9301+49297; return ()=>((x=(x*9301+49297)%233280)/233280); }
-PHEN.forEach((b,i)=>{ const r=rng(i+7);
-  b.l=Math.round(4+r()*30); b.r=Math.round(4+r()*38); b.h=Math.round(54+r()*16); b.label=r()>.62;
-  b.rot=((r()-.5)*1.6+(i%2?.25:-.25)).toFixed(2)+"deg"; b.seed=i+11; });
-function bookSVG(seed){
-  const r=rng(seed), j=n=>(r()-.5)*2*n, P=(x,y)=>`${x.toFixed(1)},${y.toFixed(1)}`;
-  const tl=[j(5)+5,j(4)+4], tr=[995+j(5),j(4)+4], br=[995+j(5),96+j(4)], bl=[j(5)+5,96+j(4)];
-  const edge=(a,b,bow)=>`Q${P((a[0]+b[0])/2+j(bow),(a[1]+b[1])/2+j(bow))} ${P(...b)}`;
-  const body=`M${P(...tl)} ${edge(tl,tr,3)} ${edge(tr,br,5)} ${edge(br,bl,3)} ${edge(bl,tl,5)}Z`;
-  const vline=x=>`M${P(x+j(1.5),8+j(3))} Q${P(x+j(2.5),50)} ${P(x+j(1.5),92+j(3))}`;
-  const lx=16+r()*6, rx=984-r()*6;
-  const bands=[vline(lx),vline(lx+7+r()*3),vline(rx),vline(rx-7-r()*3)].join(" ");
-  const ghost=`M${P(tl[0]+j(3),tl[1]+j(2))} ${edge(tl,tr,4)} ${edge(tr,br,6)}`;
-  return `<path class="body" vector-effect="non-scaling-stroke" d="${body}"/><path class="line" vector-effect="non-scaling-stroke" d="${bands}"/><path class="ghost" vector-effect="non-scaling-stroke" d="${ghost}"/>`;
-}
-(function drawPlank(){ const r=rng(3), j=n=>(r()-.5)*2*n;
-  $("#plank").innerHTML=
-    `<path vector-effect="non-scaling-stroke" stroke-width="1.4" d="M0,${4+j(1)} Q250,${4+j(2)} 500,${4+j(1.5)} T1000,${4+j(1)}"/>`+
-    `<path vector-effect="non-scaling-stroke" stroke-width="1" d="M8,${12+j(1)} Q300,${12+j(2)} 600,${12+j(1.5)} T992,${12+j(1)}"/>`+
-    `<path vector-effect="non-scaling-stroke" stroke-width="1" d="M30,12 L22,18 M970,12 L978,18"/>`; })();
-// feature filter chips come from the features actually used
-const allFeats=[...new Set(PHEN.flatMap(p=>p.featText))];
-$("#enc-feats").innerHTML=`<span class="lbl">features</span>`+allFeats.map(f=>`<button class="chip" data-f="${LaTeX.esc(f)}" title="${LaTeX.esc(FEAT[f]||"")}">${LaTeX.esc(f)}</button>`).join("");
-$("#enc-legend").textContent=[...allFeats.map(f=>`${f} ${FEAT[f]||""}`.trim()),"— none known"].join(" · ");
-if(!allFeats.length) $("#enc-feats").style.visibility="hidden";
-let encSort={k:null,desc:false}, encFeats=new Set();
-const stack=$("#stack");
-const cellText=(b,k)=>k==="feats"?b.featText.join(", "):strip(b[k]);
-function renderStack(){
-  stack.innerHTML=PHEN.map(b=>`<a class="book${b.label?" label":""}" tabindex="0" data-go="ph:${b.id}" data-id="${b.id}"
-    style="--l:${b.l}px;--r:${b.r}px;--h:${b.h}px;--rot:${b.rot}">
-    <svg class="outline" viewBox="0 0 1000 100" preserveAspectRatio="none">${bookSVG(b.seed)}</svg>
-    <span class="cell name"><span>${b.name}</span></span>
-    <span class="cell" data-label="language">${b.lang}</span>
-    <span class="cell" data-label="probe">${b.probe}</span>
-    <span class="cell" data-label="goal">${b.goal}</span>
-    <span class="cell feats" data-label="features">${b.feats.join(", ")}</span>
-    <span class="cell${b.noBlock?" dim":""}" data-label="blockers">${b.block}</span></a>`).join("")+`<div class="empty" style="display:none">no volume matches</div>`;
-  restack(false);
-}
-function restack(animate=true){
-  const books=[...stack.querySelectorAll(".book")];
-  const first=new Map(books.map(el=>[el,el.getBoundingClientRect()]));
-  const q=$("#enc-q").value.trim().toLowerCase();
-  let shown=0;
-  books.forEach(el=>{ const b=PHEN.find(x=>x.id===el.dataset.id);
-    const hit=(!q||[b.name,b.lang,b.probe,b.goal,b.block].map(strip).join(" ").toLowerCase().includes(q)) && [...encFeats].every(f=>b.featText.includes(f));
-    el.classList.toggle("gone",!hit); if(hit) shown++; });
-  const order=[...PHEN];
-  if(encSort.k) order.sort((a,b)=>cellText(a,encSort.k).localeCompare(cellText(b,encSort.k))*(encSort.desc?-1:1));
-  order.forEach(b=>stack.insertBefore(stack.querySelector(`[data-id="${b.id}"]`),stack.querySelector(".empty")));
-  let row=0; order.forEach(b=>{ const el=stack.querySelector(`[data-id="${b.id}"]`); if(!el.classList.contains("gone")) el.classList.toggle("alt", row++%2===1); }); // zebra rows
-  stack.querySelector(".empty").style.display=shown?"none":"block";
-  $("#enc-meta").textContent=`archived · ${shown} of ${PHEN.length} volumes · click a spine to open it · click a heading to restack`;
-  if(!animate) return;
-  books.forEach(el=>{ if(el.classList.contains("gone")) return; const a=first.get(el), b=el.getBoundingClientRect();
-    if(!a.height) return; const dy=a.top-b.top; if(!dy) return;
-    el.animate([{translate:`0 ${dy}px`},{translate:"0 0"}],{duration:420,easing:"cubic-bezier(.2,.7,.3,1)"}); });
-}
-$$("#stack-head button").forEach(btn=>btn.onclick=()=>{
-  const k=btn.dataset.k;
-  encSort = encSort.k!==k ? {k,desc:false} : encSort.desc ? {k:null,desc:false} : {k,desc:true};
-  $$("#stack-head button").forEach(x=>{ x.classList.toggle("on",x.dataset.k===encSort.k); x.classList.toggle("desc",x.dataset.k===encSort.k&&encSort.desc); });
-  restack();
-});
-$("#enc-q").addEventListener("input",()=>restack());
-$$("#enc-feats .chip").forEach(c=>c.onclick=()=>{ const f=c.dataset.f; encFeats.has(f)?encFeats.delete(f):encFeats.add(f); c.classList.toggle("on",encFeats.has(f)); restack(); });
-stack.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.closest(".book")) e.target.click(); });
-renderStack();
-
-function renderPhen(pid){
-  const i=PHEN.findIndex(b=>b.id===pid), b=PHEN[i]; if(!b) return false;
-  $("#ph-title").innerHTML=b.name;
-  $("#ph-meta").textContent=`phenomenon · volume ${pad(i+1)} of ${pad(PHEN.length)}`;
-  const disc=b.discussed.map(k=>{ const L=st.labels[k]; if(!L) return `<span class="unk">${LaTeX.esc(k)}</span>`; const M=META[L.doc];
-    if(L.kind==="sec") return `<a class="xref" data-go="${L.doc}" data-to="${L.id}">§${L.num} · ${M.title}</a>`;
-    if(L.kind==="ex") return `<a class="xref" data-ex="${L.id}">(${L.num}) in §${M.n}</a>`;
-    return `<a class="xref" data-go="${L.doc}">§${M.n} · ${M.title}</a>`; }).join("<br>");
-  $("#ph-card").innerHTML=`<div class="spine"></div><dl>
-    <dt>language</dt><dd>${b.lang}</dd><dt>probe</dt><dd>${b.probe}</dd><dt>goal</dt><dd>${b.goal}</dd>
-    <dt>features</dt><dd>${b.feats.map((f,k)=>`${f} <span style="color:var(--muted);font-size:15px">${FEAT[b.featText[k]]||""}</span>`).join(" &nbsp;·&nbsp; ")}</dd>
-    <dt>blockers</dt><dd>${b.noBlock?'<span style="color:var(--muted)">none known</span>':b.block}</dd>
-    ${disc?`<dt>discussed in</dt><dd>${disc}</dd>`:""}</dl>`;
-  $("#ph-body").innerHTML=b.doc.html;
-  const prev=PHEN[i-1], next=PHEN[i+1];
-  $("#ph-nav").innerHTML=(prev?`<a data-go="ph:${prev.id}">← <i>${prev.name}</i></a>`:"<span></span>")+(next?`<a data-go="ph:${next.id}"><i>${next.name}</i> →</a>`:"<span></span>");
-  Diagrams.renderAll(st.diagrams, $("#ph-body")); Code.renderAll($("#ph-body"));
-  return true;
-}
 
 /* ---------- navigation (with #hash routing so links and reloads work) ---------- */
 function go(id, to, {push=true}={}){
+  if(!META[id] && REDIRECT[id]) id=REDIRECT[id]; // an old address: the page was renamed
   let page=id;
   if(id.startsWith("sum:")){ page="reading"; if(!renderReading(id.slice(4))) { id="summaries"; page=id; } }
-  else if(id.startsWith("ph:")){ page="phen"; if(!renderPhen(id.slice(3))) { id="encyclopedia"; page=id; } }
   else if(META[id] && META[id].stub){
     page="stub"; const m=META[id];
-    $("#stub-crumb").textContent=`${m.cat?m.cat+" · ":""}Section ${m.n}`;
+    $("#stub-crumb").textContent=`${m.cat?m.cat+" · ":""}${kindLabel(m)}`;
     $("#stub-title").textContent=m.title;
     $("#stub-msg").innerHTML=m.missing?`The file <code>${m.file}</code> could not be found.`:`This section has not been drafted yet.`;
   }
@@ -269,7 +177,7 @@ function go(id, to, {push=true}={}){
   const same=id===current;
   current=id;
   $$(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===page));
-  const tab=META[id]||id==="checker"?"machinery":id.startsWith("ph:")?"encyclopedia":id.startsWith("sum:")?"summaries":id;
+  const tab=META[id]||id==="checker"?"machinery":id.startsWith("sum:")?"summaries":id;
   $$("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.tab===tab));
   document.body.classList.toggle("noside",!META[id]); setMenu(false); setHdr();
   document.body.classList.toggle("nonotes",!document.querySelector(`.page[data-page="${page}"] .note`));
@@ -288,7 +196,7 @@ document.addEventListener("click",e=>{
   e.preventDefault(); hidePop();
   if(a.dataset.top){ window.scrollTo({top:0,behavior:"smooth"}); return; }
   if(a.dataset.bib) return go("bibliography","bib-"+a.dataset.bib);
-  if(a.dataset.ex){ const pg=pageOfEl(a.dataset.ex); if(pg) return go(pg==="phen"||pg==="reading"?current:pg, a.dataset.ex); return; }
+  if(a.dataset.ex){ const pg=pageOfEl(a.dataset.ex); if(pg) return go(pg==="reading"?current:pg, a.dataset.ex); return; }
   go(a.dataset.go,a.dataset.to);
 });
 window.addEventListener("popstate",()=>routeFromHash(false));
@@ -416,7 +324,7 @@ document.addEventListener("mouseover",e=>{
     } else if(a.dataset.go && META[a.dataset.go]){
       const m=META[a.dataset.go]; let sec="";
       if(a.dataset.to){ const h=document.getElementById(a.dataset.to); if(h) sec=` · §${h.querySelector(".num")?.textContent||""}`; }
-      showPop(a,`<div class="pk">${m.cat?m.cat+" · ":""}Section ${m.n}${sec}</div><div class="pt">${m.title}</div><div>${SYN[a.dataset.go]||"<i>Not yet drafted.</i>"}</div>`);
+      showPop(a,`<div class="pk">${m.cat?m.cat+" · ":""}${kindLabel(m)}${sec}</div><div class="pt">${m.title}</div><div>${SYN[a.dataset.go]||"<i>Not yet drafted.</i>"}</div>`);
     }
   },180);
 });
@@ -524,5 +432,5 @@ if(st.warnings.length){
   [...new Set(st.warnings)].forEach(w=>console.warn(w));
   console.groupEnd();
 }
-window.AM={st, META, PHEN, bib, go}; // for debugging in the console
+window.AM={st, META, bib, go}; // for debugging in the console
 })();

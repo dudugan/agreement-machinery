@@ -1,0 +1,156 @@
+Merge requires a labelling algorithm, and the simplest version of this labelling algorithm is the rule: ``label a mother node with the category of its head daughter.''
+
+This is somewhat difficult to see on dependency trees, where a mother node and its head are represented as the same node. It is easier to see on constituency trees (although the two can be formally equivalent):
+
+\ex
+\begin{forest}
+[V [V \\ \textit{eat}] [N \\ \textit{lemonade}]]
+\end{forest}
+\qquad\qquad
+\begin{forest}
+[V \\ \textit{eat} [N \\ \textit{lemonade}]]
+\end{forest}
+\xe
+
+In this thesis I propose that we should broaden the labelling algorithm to operate over all sorts of syntactic features, not just category features. Na\"ively, applying the same headedness rule would mean that all of the features of the head always project to its mother:
+
+\ex
+\begin{forest}
+[V\feat{[1]} [V\feat{[1]}] [N\feat{[3]}]]
+\end{forest}
+\qquad\qquad
+\begin{forest}
+[V\feat{[3]} [V\feat{[3]}] [N\feat{[1]}]]
+\end{forest}
+\xe
+
+But this doesn't seem right. In our earlier example, a tense head agreed with phi features on its subject. Somehow, this means that the subject's phi features need to get onto the tense head, but projecting only the head's features in every case would mean that the subject's phi features are lost the first time they merge with any head unvalued for phi features:
+
+\ex
+\begin{forest}
+[TP\feat{[ ]}, name=tp
+  [T\feat{[ ]}, name=t]
+  [\vP\feat{[ ]}, name=vp
+    [DP\feat{[3sg]}, name=dp [\textit{the bowl}, roof]]
+    [\lv\1\feat{[ ]}, name=vb2
+      [Adv\feat{[ ]}, name=adv [\textit{quietly}, roof]]
+      [\lv\1\feat{[ ]}, name=vb1
+        [\lv\feat{[ ]} \\ \textit{seem}, name=v]
+        [TP\feat{[ ]}, name=inf [\textit{to be thriving}, roof]]]]]]
+\draw[blue, line width=2.5pt, opacity=0.5] (v.north) -- (vb1.south);
+\path (v.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=3pt]{1} (vb1.south);
+\draw[blue, line width=2.5pt, opacity=0.5] (vb1.north) -- (vb2.south);
+\path (vb1.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=3pt]{2} (vb2.south);
+\draw[blue, line width=2.5pt, opacity=0.5] (vb2.north) -- (vp.south);
+\path (vb2.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=3pt]{3} (vp.south);
+\draw[blue, line width=2.5pt, opacity=0.5] (t.north) -- (tp.south);
+\path (t.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=3pt]{4} (tp.south);
+\end{forest}
+\xe
+
+More generally, it would be impossible for features to traverse up a tree in this way outside of their extended projection -- long-distance agreement would be impossible. Thus, for the labelling of features other than category features, a more complicated rule is required beyond ``always project the head's features.''
+
+We can formulate a mathematical operation, which I will call a \textbf{transition function} $\tau$, which should define, for every pair of daughters, which daughter's feature projects to its mother. This operation must be \textbf{conservative}, meaning that its output is always one of its inputs.\footnote{This assumption will be challenged but eventually upheld when we get to coordination (where sometimes two singular items seem to magically produce a plural feature when combined).} 
+
+Enumerating the mathematical properties of this operation will lead to many insights. For now, I assume that when only one of its inputted daughters is valued for a feature, that feature automatically projects to the mother. This means that the subject's phi features will properly traverse all the way up the tree:
+
+\ex
+\begin{forest}
+[TP\feat{[3sg]}, name=tp
+  [T\feat{[ ]}, name=t]
+  [\vP\feat{[3sg]}, name=vp
+    [DP\feat{[3sg]}, name=dp [\textit{the bowl}, roof]]
+    [\lv\1\feat{[ ]}, name=vb2
+      [Adv\feat{[ ]}, name=adv [\textit{quietly}, roof]]
+      [\lv\1\feat{[ ]}, name=vb1
+        [\lv\feat{[ ]} \\ \textit{seem}, name=v]
+        [TP\feat{[ ]}, name=inf [\textit{to be thriving}, roof]]]]]]
+\draw[blue, line width=2.5pt, opacity=0.5] (v.north) -- (vb1.south);
+\path (v.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=3pt]{1} (vb1.south);
+\draw[blue, line width=2.5pt, opacity=0.5] (vb1.north) -- (vb2.south);
+\path (vb1.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=3pt]{2} (vb2.south);
+\draw[blue, line width=2.5pt, opacity=0.5] (dp.north) -- (vp.south);
+\path (dp.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=3pt]{3} (vp.south);
+\draw[blue, line width=2.5pt, opacity=0.5] (vp.north) -- (tp.south);
+\path (vp.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=3pt]{4} (tp.south);
+\end{forest}
+\xe
+
+Yet the subject's phi features still aren't actually on the tense head, where they must end up in order to be realized. The simplest explanation for how this happens is that a minimal projection, its bars, and its maximal projection, are all actually the same syntactic object\footnote{This is one of the two interpretations of Bare Phrase Structure, the other being that each higher projection is a copy of its predecessor.} -- and thus when the features of one are changed, the features of them all are changed. Thus when the subject's phi features reach the maximal projection TP, they also reach the minimal projection T. \textit{This} process is much more visible on dependency trees:
+
+\ex
+\begin{forest}
+[T\feat{[3sg]} \\ \textit{-s}, name=t
+  [\lv\feat{[3sg]} \\ \textit{seem}, name=v
+    [D\feat{[3sg]} \\ \textit{the bowl}, name=dp]
+    [Adv\feat{[ ]} \\ \textit{quietly}, name=adv]
+    [T\feat{[ ]} \\ \textit{to be thriving}, name=inf]]]
+\draw[blue, line width=2.5pt, opacity=0.5] (dp.north) -- (v.south);
+\draw[blue, line width=2.5pt, opacity=0.5] (v.north) -- (t.south);
+\end{forest}
+\xe
+
+Over dependency trees, the labelling operation can be thought of as taking a head, first merging it with one item (the complement), which changes the head's features, and then merging it with another item (the specifier), which might also change the head's features. Each line in the dependency tree represents an instance of this operation at work. 
+
+\ex
+\begin{forest}
+for tree={l sep=28pt, s sep=24pt}
+[X, name=x [Y, name=y] [Z, name=z]]
+\path (x.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{1} (z.north);
+\path (x.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{2} (y.north);
+\end{forest}
+\qquad\qquad
+\begin{forest}
+for tree={l sep=28pt, s sep=24pt}
+[XP, name=xp [YP, name=yp] [X\1, name=xb [X] [ZP, name=zp]]]
+\path (xb.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{1} (zp.north);
+\path (xp.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{2} (yp.north);
+\end{forest}
+\xe
+
+Using dependency trees allows us to clearly represent that the operation can make distinctions based on which of its operands is the head, and which isn't -- distinctions that it must be able to make, assuming the category features of a head always project. We can represent the operation mathematically with the symbol \mg, taking its left operand to always represent the head, and its right operand to always represent the other element merged into the head.\footnote{I assume that there is no real linear order before linearization to confuse this with.} I assume for now that each feature type (e.g. category, number), which I'll call a `tier' borrowing from TSL agreement, can come with its own rules:
+
+\pex \a $ a \mg b = a \forall a, b$ \textit{always true for the category tier}
+    \a $ \null \mg b = b $ \textit{always true for the number tier}
+\xe 
+
+Now, for each merge step, on each tier, one such labelling rule must apply:
+
+\ex
+\begin{forest}
+for tree={l sep=28pt, s sep=24pt}
+[X\feat{[$\varnothing$]}, name=x [Y\feat{[pl]}, name=y] [Z\feat{[$\varnothing$]}, name=z]]
+\path (x.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{1} (z.north);
+\path (x.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{2} (y.north);
+\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=45pt] (r1) at (x.east) {1};
+\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, below=10pt] (r2) at (r1.south) {2};
+\node[right=4pt] at (r1.east) {$X \mg Z = X$, \quad $\varnothing \mg \varnothing = \varnothing$};
+\node[right=4pt] at (r2.east) {$X \mg Y = X$, \quad $\varnothing \mg \text{pl} = \text{pl}$};
+\end{forest}
+\xe
+
+Agreement over large trees is an epiphenomenon of these local operations:
+
+\ex
+\begin{forest}
+[T\feat{[$\varnothing$]} \\ \textit{-s}, name=t
+  [\lv\feat{[$\varnothing$]} \\ \textit{seem}, name=v
+    [D\feat{[3sg]} \\ \textit{the bowl}, name=dp]
+    [Adv\feat{[$\varnothing$]} \\ \textit{quietly}, name=adv]
+    [T\feat{[$\varnothing$]} \\ \textit{to be thriving}, name=inf]]]
+\path (v.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{1} (inf.north);
+\path (v.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{2} (adv.north);
+\path (v.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{3} (dp.north);
+\path (t.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize]{4} (v.north);
+\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=70pt] (r1) at (t.east) {1};
+\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, below=10pt] (r2) at (r1.south) {2};
+\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, below=10pt] (r3) at (r2.south) {3};
+\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, below=10pt] (r4) at (r3.south) {4};
+\node[right=4pt] at (r1.east) {$v \mg T = v$, \quad $\varnothing \mg \varnothing = \varnothing$};
+\node[right=4pt] at (r2.east) {$v \mg \text{Adv} = v$, \quad $\varnothing \mg \varnothing = \varnothing$};
+\node[right=4pt] at (r3.east) {$v \mg D = v$, \quad $\varnothing \mg \text{3sg} = \text{3sg}$};
+\node[right=4pt] at (r4.east) {$T \mg v = T$, \quad $\varnothing \mg \text{3sg} = \text{3sg}$};
+\end{forest}
+\xe
+
+Thus each tree in each language mandates certain rules. For a labelling theory to be correct, these rules must be consistent across a language. Feasibly, there may also be rules, or patterns of rules, that are consistent cross-linguistically. In this thesis I argue that there are such patterns of rules, and that these patterns of rules can themselves be predicted by the asymmetric phenomenon of headedness -- which is essentially the difference between functions and arguments -- and a simple mathematical structure for how humans represent syntactic features in our brains: a weak partial ordering. With functions and arguments on the one hand, and a weak partial ordering of features on the other, the cross-linguistic mathematical properties of the labelling algorithm fall out nicely. 

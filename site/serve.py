@@ -1,11 +1,16 @@
 """Local preview server for Agreement Machinery: serves this folder with caching turned off,
 so edits to .tex files (and the site's scripts) show up on reload.   python3 serve.py [port]
 
+The book's structure comes from the folders and file names in content/chapters/ (see pages.py); the
+outline the site reads, content/chapters/index.json, is made fresh on every load.
+
 It also compiles the PDF for the page's "Read as PDF" button: POST /build-pdf runs thesis/build.py
 (which writes site/agreement-machinery.pdf) and answers with whether it worked and the build's output.
 Only requests from this computer can start a build. TinyTeX in ~/Library/TinyTeX is used if it's there."""
 import glob, http.server, json, os, shutil, subprocess, sys, threading
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import pages  # the reading order, from the page files' names
 ROOT = os.path.dirname(HERE)
 os.chdir(HERE)
 
@@ -38,6 +43,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
+
+    def do_GET(self):
+        # the outline is made fresh on every load, so renaming or moving a file changes the site at once
+        if self.path.split("?")[0] == "/content/chapters/index.json":
+            o = pages.outline()
+            for p in pages.problems(o):
+                print("warning:", p)
+            body = json.dumps(o, ensure_ascii=False).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
+        return super().do_GET()
 
     def do_POST(self):
         if self.path != "/build-pdf":

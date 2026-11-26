@@ -9,106 +9,20 @@
     "theories",
     "misc"
   ],
-  "parts": [
-    {
-      "title": "Introduction",
-      "chapters": [
-        "chapters/introduction.tex",
-        "chapters/tier-based-strict-locality.tex",
-        "chapters/probe-goal-agree.tex",
-        "chapters/agreement-as-labelling.tex",
-        "chapters/roadmap.tex"
-      ]
-    },
-    {
-      "title": "The Labelling Algorithm",
-      "chapters": [
-        "chapters/auxiliary-assumptions.tex",
-        "chapters/canonical-labelling.tex",
-        "chapters/forward-and-backward-passes.tex",
-        "chapters/properties-of-labelling-algorithms.tex",
-        "chapters/derivational-timing.tex"
-      ]
-    },
-    {
-      "title": "Initial case studies",
-      "chapters": [
-        "chapters/english-subject-verb-agreement.tex",
-        "chapters/english-expletive-agreement.tex",
-        "chapters/mundari-multiple-agreement.tex"
-      ]
-    },
-    {
-      "title": "Specifiers and Heads",
-      "chapters": [
-        "chapters/italian-participial-agreement.tex",
-        "chapters/arabic-partial-agreement.tex"
-      ]
-    },
-    {
-      "title": "Backward passes",
-      "chapters": [
-        "chapters/arabic-case-in-small-clauses.tex",
-        "chapters/german-phi-concord.tex",
-        "chapters/akkadian-case-and-definiteness-concord.tex",
-        "chapters/lubukusu-logophors.tex"
-      ]
-    },
-    {
-      "title": "Movement",
-      "chapters": [
-        "chapters/icelandic-dative-intervention.tex",
-        "chapters/tsez-long-distance-agreement.tex",
-        "chapters/hindi-urdu-object-agreement.tex"
-      ]
-    },
-    {
-      "title": "Other case studies",
-      "chapters": [
-        "chapters/georgian-leftover-agreement.tex",
-        "chapters/basque-coordination.tex",
-        "chapters/kiswahili.tex",
-        "chapters/kinyarwanda.tex",
-        "chapters/zulu.tex",
-        "chapters/kikuyu.tex"
-      ]
-    },
-    {
-      "title": "Conclusion",
-      "chapters": [
-        "chapters/likely-properties-of-labelling.tex",
-        "chapters/methodology-for-future-work.tex",
-        "chapters/labelling-in-minimalism.tex",
-        "chapters/cross-linguistic-variation.tex",
-        "chapters/interfacial-passes.tex",
-        "chapters/core-syntactic-operations.tex"
-      ]
-    },
-    {
-      "title": "Appendix",
-      "chapters": [
-        "chapters/equivalence-to-probe-goal-agree.tex",
-        "chapters/equivalence-to-otsl-agree.tex",
-        "chapters/undeveloped-ideas.tex",
-        "chapters/things-to-do.tex",
-        "chapters/python-implementation.tex"
-      ]
-    }
-  ],
-  "phenomena": [
-    "phenomena/hindi-urdu-lda.tex",
-    "phenomena/tsez-lda.tex",
-    "phenomena/lubukusu-complementizer-agreement.tex",
-    "phenomena/west-flemish-complementizer-agreement.tex",
-    "phenomena/msa-partial-agreement.tex"
-  ],
-  "features": {
-    "#": "number",
-    "π": "person",
-    "γ": "gender / noun class"
-  },
   "comments": {
     "supabaseUrl": "https://cjzxbtwfypooqqhyfuiq.supabase.co",
     "supabaseKey": "sb_publishable_zcw0B8VJiD1epYxxHvR5PQ_BfbHj4yC"
+  },
+  "redirects": {
+    "introduction": "agreement-as-a-local-phenomenon",
+    "auxiliary-assumptions": "syntactic-assumptions",
+    "lubukusu-logophors": "lubukusu-logophors-and-perspectival-agreement",
+    "likely-properties-of-labelling": "the-most-likely-properties-of-the-labelling-algorithm",
+    "labelling-in-minimalism": "incorporating-agreement-as-labelling-into-minimalist-syntax",
+    "cross-linguistic-variation": "sources-of-cross-linguistic-variation",
+    "interfacial-passes": "interfacial-passes-parsing-and-production",
+    "core-syntactic-operations": "the-core-syntactic-operations",
+    "equivalence-to-probe-goal-agree": "formal-equivalence-to-probe-goal-agree",
+    "equivalence-to-otsl-agree": "formal-equivalence-to-output-sensitive-tier-based-strictly-local-agree"
   }
 }
