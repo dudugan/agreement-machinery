@@ -42,9 +42,12 @@ let chapSrc=await Promise.all(chapters.map(c=>text(BASE+encodeURI(c.file)).catch
 const META={}, DOCS=[];
 // "Abstract", "Chapter 2" (a chapter's opening text) or "Section 2.3"
 const kindLabel=m=>m.kind==="abstract"?"Abstract":m.kind==="intro"?`Chapter ${m.n}`:`Section ${m.n}`;
+const exNext={}; // examples are numbered (1), (2), … through a whole chapter, across its sections
 chapters.forEach((c,i)=>{
   const src=chapSrc[i]??"";
-  const doc=LaTeX.parseDocument(c.id, src, st, c.n);
+  const scope=c.part<0?c.id:"ch"+(c.part+1);
+  const doc=LaTeX.parseDocument(c.id, src, st, c.n, exNext[scope]||0, scope);
+  exNext[scope]=doc.exCount;
   const m=doc.meta;
   META[c.id]={title:c.title, kind:c.kind, cat:cap(m.category||""), catKey:(m.category||"").toLowerCase(), n:c.n, part:c.part, file:c.file, doc,
     missing:chapSrc[i]==null, stub:!strip(doc.html)};
@@ -74,11 +77,9 @@ chapters.forEach((c,i)=>{
   const notes=d.notes.map(n=>`<div class="note ${n.kind==="fn"?"fn":"com"}" data-n="${n.id}"><span class="k">${n.kind==="fn"?n.n:"◆"}</span><div>${n.html}<br><span class="tag">${n.kind==="fn"?"footnote":"comment"}</span></div></div>`).join("");
   const sec=document.createElement("section");
   sec.className="page"; sec.dataset.page=c.id;
-  const stats=[c.kind==="abstract"?"abstract":c.kind==="intro"?`chapter ${c.n}`:`section ${c.n} · ${manifest.parts[c.part].title}`, d.examples?`${d.examples} example${d.examples>1?"s":""}`:null, d.diagramCount?`${d.diagramCount} diagram${d.diagramCount>1?"s":""}`:null, d.notes.length?`${d.notes.length} note${d.notes.length>1?"s":""}`:null].filter(Boolean).join(" · ");
   sec.innerHTML=`<div class="pagegrid"><article>
       <p class="crumb">${M.cat?M.cat+" · ":""}${kindLabel(M)}</p>
       <h1 class="title">${M.title}</h1>
-      <div class="meta">${stats}</div>
       ${d.abstract?`<div class="abstract"><span class="lbl">Tl;dr</span>${d.abstract}</div>`:""}
       ${d.html}
       <div class="chapnav">${prev?`<a data-go="${prev.id}">← ${prev.n} · <i>${META[prev.id].title}</i></a>`:"<span></span>"}${next?`<a data-go="${next.id}">${next.n} · <i>${META[next.id].title}</i> →</a>`:"<span></span>"}</div>

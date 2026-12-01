@@ -1,29 +1,33 @@
 The final trees presented for Probe-Goal agreement and TSL agreement look similar -- the line and the box will always cover the same territory:
 
 \ex
-\begin{forest}
-[\textit{seems\ldots}\feat{u\ph}, name=probe
-  [\textit{bowl}\feat{\ph: 3sg}, name=goal
-    [\textit{the}, name=the]
-    [\textit{bought}, name=bought
-      [\textit{cousins}
-        [\textit{my}, name=my]]]]
-  [\textit{quietly}, name=quietly]]
-\draw[blue, line width=2.5pt, opacity=0.5] (probe.south) -- (goal.north);
+\begin{forest} for tree={s sep=28pt, l sep=22pt}
+[\textit{seem}\feat{u\ph}, name=probe
+  [\textit{there}, name=there]
+  [\textit{to}, name=to
+    [\textit{be}, name=be
+      [\textit{horses}\feat{\ph: 3pl}, name=goal
+        [\textit{five}, name=five]]
+      [\textit{in}, name=in
+        [\textit{barn}, name=barn
+          [\textit{the}, name=the]]]]]]
+\draw[blue, semithick] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
+\fill[blue] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) circle (1.3pt);
+\fill[blue] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$) circle (1.3pt);
 \end{forest}
 \qquad\qquad
-\begin{forest}
-[\textit{seems\ldots}, name=probe
-  [\textit{bowl}, name=goal
-    [\textit{the}, name=the]
-    [\textit{bought}, name=bought
-      [\textit{cousins}
-        [\textit{my}, name=my]]]]
-  [\textit{quietly}, name=quietly]]
-\draw[dashed, gray] (the.north west) rectangle (the.south east);
-\draw[dashed, gray] (bought.north west) rectangle (bought.south east);
-\draw[dashed, gray] (my.north west) rectangle (my.south east);
-\draw[dashed, gray] (quietly.north west) rectangle (quietly.south east);
+\begin{forest} for tree={s sep=28pt, l sep=22pt}
+[\textit{seem}, name=probe
+  [\textit{there}, name=there]
+  [\textcolor{gray}{\sout{\textit{to}}}, name=to
+    [\textcolor{gray}{\sout{\textit{be}}}, name=be
+      [\textit{horses}, name=goal
+        [\textit{five}, name=five]]
+      [\textit{in}, name=in
+        [\textit{barn}, name=barn
+          [\textit{the}, name=the]]]]]]
+\draw[gray, dashed] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
+\draw[gray, dashed] ($(probe.south)!7pt!(to.north)!7pt!90:(to.north)$) to[out=-30, in=90] ([xshift=4pt]to.east) to[out=-90, in=90] ([xshift=4pt]be.east) to[out=-90, in=60] ($(goal.north)!7pt!(be.south)!7pt!-90:(be.south)$);
 \end{forest}
 \xe
 
@@ -35,20 +39,24 @@ First, Probe-Goal agreement is explicitly \textbf{derivational}, whereas TSL agr
 
 Second, TSL agreement is \textbf{more restrictive} than Probe-Goal agreement, ruling out unobserved agreement patterns and characterizing observed ones more narrowly than any other hypothesized computational class (it is a sub-class of the regular languages). TSL agreement is also more learnable \citep{heinz2011,jardinemcmullin2017}, and potentially more parsable \citep{graf2022subregular}. 
 
-The proposal in this thesis aims to capture the benefits of both approaches with a third framework that is simultaneously derivational and local. In addition, this framework capitalizes on their shared intuition: an unbroken line between agreeing elements. Under a labelling theory, this unbroken line is really a series of local interactions:\footnote{In this way agreement-as-labelling introduces strict locality in a qualitatively different way from TSL agreement.}
+The proposal in this thesis aims to capture the benefits of both approaches with a third framework that is simultaneously derivational and local. This framework capitalizes on their shared intuition: an unbroken line between agreeing elements. Under a labelling theory, this unbroken line is really a series of local interactions:\footnote{In this way agreement-as-labelling introduces strict locality in a qualitatively different way from TSL agreement.}
 
 \ex
-\begin{forest}
-[T\1, name=tbar
-  [T\feat{u\ph} \\ \textit{-s}, name=t]
-  [\vP, name=vp
-    [DP\feat{\ph: 3sg}, name=dp [\textit{the bowl my cousins bought}, roof]]
-    [\lv\1 [\textit{quietly seem\ldots}, roof]]]]
-\draw[blue, line width=2.5pt, opacity=0.5] (dp.north) -- (vp.south);
-\path (dp.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=3pt]{1} (vp.south);
-\draw[blue, line width=2.5pt, opacity=0.5] (vp.north) -- (tbar.south);
-\path (vp.north) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=3pt]{2} (tbar.south);
-\draw[blue, line width=2.5pt, opacity=0.5] (tbar.south) -- (t.north);
-\path (tbar.south) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=3pt]{3} (t.north);
+\begin{forest} for tree={s sep=28pt, l sep=22pt}
+[\textit{seem}\feat{u\ph}, name=probe
+  [\textit{there}, name=there]
+  [\textit{to}, name=to
+    [\textit{be}, name=be
+      [\textit{horses}\feat{\ph: 3pl}, name=goal
+        [\textit{five}, name=five]]
+      [\textit{in}, name=in
+        [\textit{barn}, name=barn
+          [\textit{the}, name=the]]]]]]
+\draw[blue, semithick] ($(goal.north)!2pt!(be.south)!4pt!90:(be.south)$) -- ($(be.south)!5pt!(goal.north)!4pt!-90:(goal.north)$);
+\path ($(goal.north)!2pt!(be.south)!4pt!90:(be.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=10pt]{1} ($(be.south)!5pt!(goal.north)!4pt!-90:(goal.north)$);
+\draw[blue, semithick] ($(be.north)!2pt!(to.south)!4pt!90:(to.south)$) -- ($(to.south)!2pt!(be.north)!4pt!-90:(be.north)$);
+\path ($(be.north)!2pt!(to.south)!4pt!90:(to.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=10pt]{2} ($(to.south)!2pt!(be.north)!4pt!-90:(be.north)$);
+\draw[blue, semithick] ($(to.north)!2pt!(probe.south)!4pt!-90:(probe.south)$) -- ($(probe.south)!5pt!(to.north)!4pt!90:(to.north)$);
+\path ($(to.north)!2pt!(probe.south)!4pt!-90:(probe.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=10pt]{3} ($(probe.south)!5pt!(to.north)!4pt!90:(to.north)$);
 \end{forest}
 \xe

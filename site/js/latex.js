@@ -417,10 +417,14 @@ class MathParser extends Parser {
       case "vec": { const a=new MathParser(this.readArg(),st,this.ctx).parse(); return a+"⃗"; }
       case "frac": { const a=new MathParser(this.readArg(),st,this.ctx).parse(), b=new MathParser(this.readArg(),st,this.ctx).parse(); return `${a}/${b}`; }
       case "phantom": { const a=new MathParser(this.readArg(),st,this.ctx).parse(); return `<span class="phantom">${a}</span>`; }
-      case "left": case "right": case "big": case "Big": case "bigg": case "Bigg": case "bigl": case "bigr": case "Bigl": case "Bigr": case "displaystyle": case "scriptstyle": case "limits": case "nolimits": return "";
+      case "left": case "right": case "big": case "Big": case "bigg": case "Bigg": case "bigl": case "bigr": case "Bigl": case "Bigr": case "displaystyle": case "scriptstyle": case "scriptscriptstyle": case "limits": case "nolimits": return "";
       case "xspace": return "";
       case "ensuremath": case "mathord": return new MathParser(this.readArg(),st,this.ctx).parse();
-      case "raisebox": { this.readArg(); this.readOpt(); this.readOpt(); return T(); }
+      case "raisebox": { // honours the raise and a \scriptstyle / \scriptscriptstyle size inside it
+        const amt=this.readArg().trim(); this.readOpt(); this.readOpt(); const a=this.readArg();
+        const up=/^-?\d*\.?\d+(ex|em|pt)$/.test(amt)?amt:"0";
+        const sz=/\\scriptscriptstyle/.test(a)?"55%":/\\scriptstyle/.test(a)?"72%":"";
+        return `<span class="mtext" style="position:relative;bottom:${up}"><span${sz?` style="font-size:${sz}"`:""}>${convert(a,st,this.ctx,"inline")}</span></span>`; }
       case "mathbin": case "mathrel": return ` ${new MathParser(this.readArg(),st,this.ctx).parse()} `;
     }
     if(MSYM[name]!==undefined) return esc(MSYM[name]);
@@ -506,12 +510,14 @@ const wrap = (tag, cls) => p => { const a=p.readArg(); const h=convert(a,p.st,p.
 const decl = cls => p => `<span class="${cls}">${assemble(p.parseRestRaw(), "inline")}</span>`;
 Parser.prototype.parseRestRaw=function(){ const r=new Parser(this.rest(), this.st, this.ctx).parse(); this.i=this.s.length; return r; };
 
+const TEXTCOLORS={black:"#2B2620", gray:"#8A7F6E", grey:"#8A7F6E", lightgray:"#B4A88F", blue:"#1E5458", navy:"#1E5458", teal:"#1E5458", red:"#8b3a2b", green:"#3c5a3e", brown:"#6E5134"};
 const BUILTIN={
   textbf: wrap("b"), textit: wrap("i"), emph: wrap("em"), textsl: wrap("i"), textsc: wrap("span","sc"), texttt: wrap("code"),
   textup: wrap("span"), textrm: wrap("span"), textnormal: wrap("span"), textsf: wrap("span","sf"), textmd: wrap("span"),
   underline: wrap("span","unl"), uline: wrap("span","unl"), sout: wrap("s"), textsubscript: wrap("sub"), textsuperscript: wrap("sup"),
   text: wrap("span"), mbox: wrap("span"), hbox: wrap("span"), makebox: p=>{ p.readOpt(); p.readOpt(); return wrap("span")(p); },
   textfeat: wrap("span","feat"),
+  textcolor: p=>{ const c=p.readArg().trim(); const h=convert(p.readArg(),p.st,p.ctx,"inline"); return `<span style="color:${TEXTCOLORS[c.split("!")[0]]||esc(c)}">${h}</span>`; },
   ensuremath: p=>mathToHtml(p.readArg(),p.st,p.ctx),
   raisebox: p=>{ p.readArg(); p.readOpt(); p.readOpt(); return convert(p.readArg(),p.st,p.ctx,"inline"); },
   // \includegraphics[width=0.6\linewidth]{images/x.png}: paths are relative to content/
@@ -639,7 +645,7 @@ function heading(p, level){
 function relEx(p, off){
   const d=p.doc; if(!d) return "?";
   const n=d.exCount+off;
-  return refPH({ex:`${d.id}-ex${n}`, num:String(n), doc:d.id});
+  return refPH({ex:`${d.exScope}-ex${n}`, num:String(n), doc:d.id});
 }
 
 function cite(p, form){
@@ -760,7 +766,8 @@ function example(p, isPex, cs){
   const raw=p.readUntilCS("xe",["ex","pex"]);
   if(!d) return convert(raw,p.st,p.ctx,"auto");
   const n=++d.exCount;
-  const ex={n, id:`${d.id}-ex${n}`, conns:[], noNum:false};
+  const ex={n, id:`${d.exScope}-ex${n}`, conns:[], noNum:false};
+  (p.st.exDoc=p.st.exDoc||{})[ex.id]=d.id;
   const ctx={...p.ctx, ex, item:null};
   let body=""; const itemKinds=[]; // per item: is it nothing but one diagram?
   if(isPex){
@@ -980,6 +987,8 @@ function parseCoord(t){
   let shift={x:0,y:0};
   const sm=t.match(/^\[([^\]]*)\]\s*/);
   if(sm){ const o=parseKV(sm[1]); if(o.xshift) shift.x=toPx(o.xshift,"pt"); if(o.yshift) shift.y=toPx(o.yshift,"pt"); t=t.slice(sm[0].length); }
+  // calc: ($(a)!0.5!(b)$), ($(a)!4pt!(b)$), ($(a)!4pt!90:(b)$), and chains of these
+  if(/^\$[\s\S]*\$$/.test(t)) return parseCalc(t.slice(1,-1), shift);
   const pol=t.match(/^(-?[\d.]+)\s*:\s*([-\d.]+\s*[a-z]*)$/);
   if(pol) return {kind:"xy", x:Math.cos(+pol[1]*Math.PI/180)*toPx(pol[2]), y:Math.sin(+pol[1]*Math.PI/180)*toPx(pol[2]), shift};
   const xy=splitTop(t,",");
@@ -989,6 +998,19 @@ function parseCoord(t){
   const anchors=/^(north|south|east|west|center|base|mid|text|north east|north west|south east|south west|mid east|mid west|base east|base west|-?\d+(\.\d+)?)$/;
   if(dot>0 && anchors.test(t.slice(dot+1).trim())) return {kind:"node", name:t.slice(0,dot).trim(), anchor:t.slice(dot+1).trim(), shift};
   return {kind:"node", name:t, anchor:null, shift};
+}
+
+function parseCalc(s, shift){
+  let i=0; const ws=()=>{ while(i<s.length && /\s/.test(s[i])) i++; };
+  const paren=()=>{ ws(); if(s[i]!=="(") return null; let d=0, j=i; for(; j<s.length; j++){ if(s[j]==="(") d++; else if(s[j]===")" && --d===0) break; } const t=s.slice(i+1,j); i=j+1; return parseCoord(t); };
+  const base=paren(); const mods=[];
+  for(;;){ ws(); if(s[i]!=="!") break; const k=s.indexOf("!",i+1); if(k<0) break;
+    const x=s.slice(i+1,k).trim(); i=k+1; ws();
+    let ang=0; const am=s.slice(i).match(/^(-?[\d.]+)\s*:/); if(am){ ang=+am[1]; i+=am[0].length; }
+    const to=paren(); if(!to) break; mods.push({x, ang, to}); }
+  const terms=[]; // … + (x,y) - (x,y)
+  for(;;){ ws(); const sg=s[i]; if(sg!=="+" && sg!=="-") break; i++; const c=paren(); if(!c) break; terms.push({sign:sg==="-"?-1:1, c}); }
+  return {kind:"calc", base, mods, terms, shift};
 }
 
 /* =====================================================================================
@@ -1015,12 +1037,12 @@ function extractCode(src, st){
   return src;
 }
 
-function parseDocument(id, src, st, n){
+function parseDocument(id, src, st, n, exStart=0, exScope=id){
   const meta=frontMatter(src);
   let body=src;
   const bd=body.indexOf("\\begin{document}"); if(bd>=0){ body=body.slice(bd+16); const ed=body.indexOf("\\end{document}"); if(ed>=0) body=body.slice(0,ed); }
   body=stripComments(extractCode(body, st));
-  const doc={ id, n, meta, abstract:"", notes:[], fn:0, com:0, exCount:0, examples:0, sec:0, subsec:0, subsub:0, anon:0,
+  const doc={ id, n, meta, abstract:"", notes:[], fn:0, com:0, exCount:exStart, exScope, examples:0, sec:0, subsec:0, subsub:0, anon:0,
     sections:[], cites:[], lastHeading:null, html:"" };
   st.docs[id]=doc;
   doc.html=convert(body, st, {doc}, "block");
@@ -1031,11 +1053,13 @@ function parseDocument(id, src, st, n){
 /* ---------- second pass: cross-references and citations ---------- */
 function resolve(st, bib, docTitle){
   const fmtRef=(r, here)=>{
-    const L = r.k!==undefined ? st.labels[r.k] : {doc:r.doc, kind:"ex", num:r.num, id:r.ex};
+    const L = r.k!==undefined ? st.labels[r.k] : {doc:(st.exDoc&&st.exDoc[r.ex])||r.doc, kind:"ex", num:r.num, id:r.ex};
     if(!L){ st.warnings.push(`undefined reference "${r.k}"`); return {html:`<span class="unk" title="undefined label">??</span>`, num:"??", bad:true}; }
     const other = L.doc!==here;
     const chap = docTitle(L.doc);
-    if(L.kind==="ex") return {num:L.num, attrs:`class="xref" data-ex="${L.id}"`, xdoc: other&&chap.n?` of §${chap.n}`:""};
+    if(L.kind==="ex"){ // examples are numbered through a chapter, so only a reference into another chapter names it
+      const ch=x=>String(x||"").split(".")[0], there=ch(chap.n), hereCh=ch((docTitle(here)||{}).n);
+      return {num:L.num, attrs:`class="xref" data-ex="${L.id}"`, xdoc: other&&there&&there!==hereCh?` of Chapter ${there}`:""}; }
     if(L.kind==="sec") return {num:(r.form==="Auto"?"Section ":r.form==="auto"?"section ":"")+(L.num||L.title), attrs:`class="xref" data-go="${L.doc}" data-to="${L.id}"`, xdoc:"", name:L.title};
     return {num:(r.form==="Auto"?"Section ":r.form==="auto"?"section ":"")+chap.n, attrs:`class="xref" data-go="${L.doc}"`, xdoc:"", name:chap.title};
   };

@@ -1,64 +1,65 @@
 
 The dominant framework in theoretical linguistics since around 2000 has been \textbf{the Minimalist Program}, which seeks to reduce the number of explanatory mechanisms for narrowly characterizing the ways natural languages can be. 
 
-One tempting rule is to say that all phenomena in language are \textbf{strictly local}. This means that one linguistic object can only influence another if the two are right next to each other. For example, rules like \Next[a] are common across language, but rules like \Next[b] are unheard of:
+One temptingly narrow rule is to say that all phenomena in language are \textbf{strictly local}. This means that one linguistic object can only influence another if the two are right next to each other. For example, rules like \Next[a] are common across language, but rules like \Next[b] are unheard of:
 
 \pex \a When a root starts with `p-' and its prefix ends with `-n', change the last sound of the prefix to `-m' instead. (This is why we have \textit{i\textbf{n-t}olerable} but \textit{i\textbf{m-p}ossible}.)
     \a When a root starts with `p-' and its suffix starts with `n-', change the first sound of the suffix to `m-' instead. (This would be like if we got \textit{\textbf{t}olerable-\textbf{n}ess} but \textit{\textbf{p}ossible-\textbf{m}ess}.)
 \xe 
 
-Intuitively, the reason why \Last[a] is possible is because the two linguistic objects interacting are right next to each other. Yet there are some parts of language -- notably, agreement -- that are on the surface not local. For example, \Next[a] is perfectly grammatical, despite the verb \textit{seems} agreeing with its subject \textit{the bowl} across an intervening adverb \textit{quietly}:
+Intuitively, the reason why only \Last[a] is possible is because the two linguistic objects interacting are right next to each other. Yet there are some parts of language -- notably, agreement -- that are on the surface not local. For example, \Next[a] is perfectly grammatical, despite the fact that the verb \textit{seems} agrees with its subject \textit{bowl} across an intervening adverb \textit{quietly}:
 
-\ex The bowl quietly seems to be thriving. \xe 
+\ex The \textbf{bowl} quietly \textbf{seems} to be thriving. \xe 
 
 TSL agreement deals with this problem by making strict locality \textbf{tier-based}. Roughly, we can take the subset of the words in the sentence which we think are relevant to agreement -- maybe all the nouns and verbs -- and remove everything else, to produce an `agreement tier':
 
 \ex $\rightarrow$ bowl seems \xe 
 
-The hypothesis is that all agreement processes should be strictly local \textit{on this tier}. Once \textit{quietly} has been removed, the verb and its subject are together again. 
+The hypothesis is that all agreement processes should be strictly local \textit{on this tier}. Once \textit{quietly} has been removed, the verb and its subject are direct neighbors. 
 
 What about sentences like \Next[a], where leaving all of the nouns and verbs on the agreement tier doesn't get rid of the necessary intervening material?
 
-\pex \a The bowl my cousins bought quietly seems to be thriving. 
+\pex \a The \textbf{bowl} my cousins bought quietly \textbf{seems} to be thriving. 
     \a $\rightarrow$ bowl cousins seems \xe 
 
-Here the closest noun to the verb \textit{seems} is \textit{cousins}, which should prompt plural agreement - \textit{seem}. 
+Here the closest noun to the verb \textit{seems} is \textit{cousins}, which should prompt plural agreement -- \textit{seem}. 
 
 The way around this is to calculate TSL agreement over dependency trees instead of strings. Then, if we leave only the nouns and verbs on the agreement tier, \textit{bowl} and \textit{seems} are still right next to each other, with \textit{cousins} stranded beneath:
 
 \ex
-\begin{forest}
-[\textit{seems\ldots}, name=probe
+\begin{forest} for tree={s sep=28pt}
+[\textit{seems}, name=probe
+  [\textit{quietly}, name=quietly]
   [\textit{bowl}, name=goal
     [\textit{the}, name=the]
     [\textit{bought}, name=bought
       [\textit{cousins}
         [\textit{my}, name=my]]]]
-  [\textit{quietly}, name=quietly]]
+  [\textit{to be thriving}, name=thriving]]
 \end{forest}
 \qquad$\rightarrow$\qquad
 \begin{forest}
-[\textit{seems\ldots}
+[\textit{seems}
   [\textit{bowl}
     [\textit{cousins}]]]
 \end{forest}
 \xe
 
-Viewed in this way, TSL agreement essentially is a method of removing structure from trees. For every two elements which agree, a tier constructor must remove every node between these elements:
+Viewed in this way, TSL agreement essentially is a method of removing structure from trees. For every two elements which agree, a tier constructor must remove every node between these elements. This is easier to see with English expletive agreement, where the verb can agree with a lower, embedded noun phrase:
 
-\ex
-\begin{forest}
-[\textit{seems\ldots}, name=probe
-  [\textit{bowl}, name=goal
-    [\textit{the}, name=the]
-    [\textit{bought}, name=bought
-      [\textit{cousins}
-        [\textit{my}, name=my]]]]
-  [\textit{quietly}, name=quietly]]
-\draw[dashed, gray] (the.north west) rectangle (the.south east);
-\draw[dashed, gray] (bought.north west) rectangle (bought.south east);
-\draw[dashed, gray] (my.north west) rectangle (my.south east);
-\draw[dashed, gray] (quietly.north west) rectangle (quietly.south east);
+\pex \a There \textbf{seem} to be five \textbf{horses} in the barn. 
+\a \begin{forest} for tree={s sep=28pt, l sep=22pt}
+[\textit{seem}, name=probe
+  [\textit{there}, name=there]
+  [\textcolor{gray}{\sout{\textit{to}}}, name=to
+    [\textcolor{gray}{\sout{\textit{be}}}, name=be
+      [\textit{horses}, name=goal
+        [\textit{five}, name=five]]
+      [\textit{in}, name=in
+        [\textit{barn}, name=barn
+          [\textit{the}, name=the]]]]]]
+\draw[gray, dashed] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
+\draw[gray, dashed] ($(probe.south)!7pt!(to.north)!7pt!90:(to.north)$) to[out=-30, in=90] ([xshift=4pt]to.east) to[out=-90, in=90] ([xshift=4pt]be.east) to[out=-90, in=60] ($(goal.north)!7pt!(be.south)!7pt!-90:(be.south)$);
 \end{forest}
 \xe
 

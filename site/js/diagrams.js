@@ -163,6 +163,8 @@ function placeNode(op, env){
   if(o.draw || o.fill){
     const sst={...st, stroke:o.draw?(o.draw===true?INK:color(o.draw)):"none", fill:o.fill?color(o.fill):"none"};
     if(shape==="circle") S.path(circleD(N.cx,N.cy,N.r), sst, [[N.cx-N.r,N.cy-N.r],[N.cx+N.r,N.cy+N.r]]);
+    else if(o["rounded corners"]){ const r=Math.min(o["rounded corners"]===true?4:toPx(o["rounded corners"],"pt"), N.hh, N.hw), x0=N.cx-N.hw, x1=N.cx+N.hw, y0=N.cy-N.hh, y1=N.cy+N.hh;
+      S.path(`M${x0+r},${y0} H${x1-r} A${r},${r} 0 0 1 ${x1},${y0+r} V${y1-r} A${r},${r} 0 0 1 ${x1-r},${y1} H${x0+r} A${r},${r} 0 0 1 ${x0},${y1-r} V${y0+r} A${r},${r} 0 0 1 ${x0+r},${y0} Z`, sst, [[x0,y0],[x1,y1]]); }
     else S.path(`M${N.cx-N.hw},${N.cy-N.hh} H${N.cx+N.hw} V${N.cy+N.hh} H${N.cx-N.hw} Z`, sst, [[N.cx-N.hw,N.cy-N.hh],[N.cx+N.hw,N.cy+N.hh]]);
   }
   const tc=o.text||o.color; const extra=tc?` style="color:${color(tc)}"`:"";
@@ -171,7 +173,21 @@ function placeNode(op, env){
 }
 const circleD=(cx,cy,r)=>`M${cx-r},${cy} a${r},${r} 0 1,0 ${2*r},0 a${r},${r} 0 1,0 ${-2*r},0`;
 
+// ($(a)!x!(b)$): x a fraction or a length along a→b, and ($(a)!x!θ:(b)$) with b first turned θ° anticlockwise about a
+function calcPt(c, env){
+  let P=specCenter(c.base, env);
+  for(const m of c.mods){
+    let B=specCenter(m.to, env); let vx=B[0]-P[0], vy=B[1]-P[1];
+    if(m.ang){ const r=m.ang*Math.PI/180, cs=Math.cos(r), sn=Math.sin(r); [vx,vy]=[vx*cs+vy*sn, -vx*sn+vy*cs]; }
+    const len=Math.hypot(vx,vy)||1;
+    if(/[a-z]/.test(m.x)){ const d=toPx(m.x,"pt"); P=[P[0]+vx/len*d, P[1]+vy/len*d]; }
+    else { const f=+m.x||0; P=[P[0]+vx*f, P[1]+vy*f]; }
+  }
+  for(const t of c.terms||[]) if(t.c.kind==="xy"){ P=[P[0]+t.sign*t.c.x, P[1]-t.sign*t.c.y]; }
+  return [P[0]+(c.shift?c.shift.x:0), P[1]-(c.shift?c.shift.y:0)];
+}
 function specCenter(c, env){
+  if(c.kind==="calc") return calcPt(c, env);
   if(c.kind==="xy") return xyPt(c, env);
   const N=env.nodes[c.name];
   if(!N){ return [env.ox, env.oy]; }
@@ -180,6 +196,7 @@ function specCenter(c, env){
 }
 // resolve a coordinate spec to a point; nodes without an explicit anchor meet the path at their border
 function specPt(c, env, toward, angle){
+  if(c.kind==="calc") return calcPt(c, env);
   if(c.kind==="xy") return xyPt(c, env);
   const N=env.nodes[c.name];
   if(!N){ env.warn && env.warn(`tikz: unknown node "${c.name}"`); return [env.ox, env.oy]; }

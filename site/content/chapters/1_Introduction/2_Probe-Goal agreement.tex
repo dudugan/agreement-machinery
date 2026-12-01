@@ -1,34 +1,39 @@
 Since it was proposed in \citet{chomsky2001}, Probe-Goal agreement has been the most prominent framework for analyzing syntactic agreement. In it, one syntactic object (the \textbf{probe}) is specified as having an `uninterpretable' feature, and another (the \textbf{goal}) is specified as having an `interpretable' version of this feature. 
 
-In the example from the previous section, the probe is taken to be the tense head, which initially has uninterpretable phi features -- in other words, it \textit{wants} phi features. The goal would be the noun \textit{bowl}, which has interpretable phi features -- third-person singular. 
+In the example from the previous section, the probe is taken to be the tense head, which initially has uninterpretable phi features -- in other words, it \textit{wants} phi features. The goal would be the noun \textit{horses}, which has interpretable phi features -- third-person plural. 
 
 \ex
-\begin{forest}
-[\textit{seems\ldots}\feat{u\ph}, name=probe
-  [\textit{bowl}\feat{\ph: 3sg}, name=goal
-    [\textit{the}, name=the]
-    [\textit{bought}, name=bought
-      [\textit{cousins}
-        [\textit{my}, name=my]]]]
-  [\textit{quietly}, name=quietly]]
-\node[right=4pt, font=\small, text=blue] at (probe.east) {\textit{probe}};
-\node[left=4pt, font=\small, text=blue] at (goal.west) {\textit{goal}};
+\begin{forest} for tree={s sep=28pt, l sep=22pt}
+[\textit{seem}\feat{u\ph}, name=probe
+  [\textit{there}, name=there]
+  [\textit{to}, name=to
+    [\textit{be}, name=be
+      [\textit{horses}\feat{\ph: 3pl}, name=goal
+        [\textit{five}, name=five]]
+      [\textit{in}, name=in
+        [\textit{barn}, name=barn
+          [\textit{the}, name=the]]]]]]
+\node[draw=blue, rounded corners, right=6pt, font=\small, text=blue] at (probe.east) {\textit{probe}};
+\node[draw=blue, rounded corners, left=6pt, font=\small, text=blue] at (goal.west) {\textit{goal}};
 \end{forest}
 \xe
 
-The process of agreement starts on the probe. For each uninterpretable feature, it looks down throughout the tree, searching for the nearest syntactic object with an interpretable version of that feature. Eventually it finds the goal \textit{bowl}. Then, it `values' its own uninterpretable features with the feature values of \textit{bowl} (third-person singular), making its own feature uninterpretable no longer. 
+The process of agreement starts on the probe. For each uninterpretable feature, it looks down throughout the tree, searching for the nearest syntactic object with an interpretable version of that feature. Eventually it finds the goal \textit{horses}. Then, it `values' its own uninterpretable features with the feature values of \textit{horses} (third-person plural), making its own feature uninterpretable no longer. 
 
 \ex
-\begin{forest}
-[\textit{seems\ldots}\feat{u\ph}, name=probe
-  [\textit{bowl}\feat{\ph: 3sg}, name=goal
-    [\textit{the}, name=the]
-    [\textit{bought}, name=bought
-      [\textit{cousins}
-        [\textit{my}, name=my]]]]
-  [\textit{quietly}, name=quietly]]
-\draw[->, blue, thick] (probe.west) to[out=180, in=90] node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=2pt]{1} (goal.north);
-\draw[->, red, thick, dashed] (goal.west) to[out=180, in=150, looseness=1.5] node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, solid, left=2pt]{2} (probe.north west);
+\begin{forest} for tree={s sep=28pt, l sep=22pt}
+[\textit{seem}\feat{\textcolor{red}{\sout{u}}\ph: \textcolor{red}{3pl}}, name=probe
+  [\textit{there}, name=there]
+  [\textit{to}, name=to
+    [\textit{be}, name=be
+      [\textit{horses}\feat{\ph: 3pl}, name=goal
+        [\textit{five}, name=five]]
+      [\textit{in}, name=in
+        [\textit{barn}, name=barn
+          [\textit{the}, name=the]]]]]]
+\draw[->, blue, semithick] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
+\path ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=9pt]{1} ([xshift=-4pt]to.west);
+\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, draw=red, text=red, anchor=west] at ([xshift=3pt, yshift=6pt]probe.south east) {2};
 \end{forest}
 \xe
 
@@ -37,15 +42,19 @@ This process occurs before a syntax tree is sent to the interfaces -- if it is s
 What is most important for the present thesis is that we can think of Probe-Goal agreement in the following way. For every two elements that agree, we can draw a line between these two elements on the tree:
 
 \ex
-\begin{forest}
-[\textit{seems\ldots}\feat{u\ph}, name=probe
-  [\textit{bowl}\feat{\ph: 3sg}, name=goal
-    [\textit{the}, name=the]
-    [\textit{bought}, name=bought
-      [\textit{cousins}
-        [\textit{my}, name=my]]]]
-  [\textit{quietly}, name=quietly]]
-\draw[blue, line width=2.5pt, opacity=0.5] (probe.south) -- (goal.north);
+\begin{forest} for tree={s sep=28pt, l sep=22pt}
+[\textit{seem}\feat{u\ph}, name=probe
+  [\textit{there}, name=there]
+  [\textit{to}, name=to
+    [\textit{be}, name=be
+      [\textit{horses}\feat{\ph: 3pl}, name=goal
+        [\textit{five}, name=five]]
+      [\textit{in}, name=in
+        [\textit{barn}, name=barn
+          [\textit{the}, name=the]]]]]]
+\draw[blue, semithick] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
+\fill[blue] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) circle (1.3pt);
+\fill[blue] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$) circle (1.3pt);
 \end{forest}
 \xe
 
