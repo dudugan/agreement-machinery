@@ -433,11 +433,13 @@ class MathParser extends Parser {
 /* ---------- helpers for examples ---------- */
 // split raw source at top-level occurrences of \name (e.g. \a), not inside braces
 function splitTopCS(src, name){
-  const parts=[]; let d=0, last=0;
+  const parts=[]; let d=0, e=0, last=0; // e: depth inside nested \begin…\end, whose own \items stay with them
   for(let j=0; j<src.length; j++){
     const c=src[j];
     if(c==="\\"){
-      if(d===0 && src.startsWith("\\"+name,j) && !/[a-zA-Z@]/.test(src[j+1+name.length]||"")){
+      if(src.startsWith("\\begin{",j)) e++;
+      else if(src.startsWith("\\end{",j)) e=Math.max(0,e-1);
+      else if(d===0 && e===0 && src.startsWith("\\"+name,j) && !/[a-zA-Z@]/.test(src[j+1+name.length]||"")){
         parts.push(src.slice(last,j)); last=j+1+name.length; j=last-1; continue;
       }
       j++; continue;
