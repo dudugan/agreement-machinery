@@ -3,37 +3,49 @@ Since it was proposed in \citet{chomsky2001}, Probe-Goal agreement has been the 
 In the example from the previous section, the probe is taken to be the tense head, which initially has uninterpretable phi features -- in other words, it \textit{wants} phi features. The goal would be the noun \textit{horses}, which has interpretable phi features -- third-person plural. 
 
 \ex
-\begin{forest} for tree={s sep=28pt, l sep=22pt}
-[\textit{seem}\feat{u\ph}, name=probe
-  [\textit{there}, name=there]
-  [\textit{to}, name=to
-    [\textit{be}, name=be
-      [\textit{horses}\feat{\ph: 3pl}, name=goal
-        [\textit{five}, name=five]]
-      [\textit{in}, name=in
-        [\textit{barn}, name=barn
-          [\textit{the}, name=the]]]]]]
-\node[draw=blue, rounded corners, right=6pt, font=\small, text=blue] at (probe.east) {\textit{probe}};
-\node[draw=blue, rounded corners, left=6pt, font=\small, text=blue] at (goal.west) {\textit{goal}};
+\begin{forest} for tree={s sep=20pt, l sep=20pt}
+[TP, name=tp
+  [DP, name=expl [\textit{there}, roof]]
+  [T\1, name=tb
+    [T\feat{u\ph}, name=t]
+    [\vP, name=vp1
+      [\lv \\ \textit{seem}, name=v1]
+      [TP, name=tp2
+        [T \\ \textit{to}, name=t2]
+        [\vP, name=vp2
+          [DP\feat{\ph: 3pl}, name=dp [\textit{five horses}, roof]]
+          [\lv\1, name=vb
+            [\lv \\ \textit{be}, name=v2]
+            [PP, name=pp [\textit{in the barn}, roof]]]]]]]]
+\node[draw=blue, rounded corners, anchor=north east, font=\small, text=blue] at ([yshift=-2pt]t.south east) {\textit{probe}};
+\node[draw=blue, rounded corners, left=6pt, font=\small, text=blue] at (dp.west) {\textit{goal}};
 \end{forest}
 \xe
 
 The process of agreement starts on the probe. For each uninterpretable feature, it looks down throughout the tree, searching for the nearest syntactic object with an interpretable version of that feature. Eventually it finds the goal \textit{horses}. Then, it `values' its own uninterpretable features with the feature values of \textit{horses} (third-person plural), making its own feature uninterpretable no longer. 
 
 \ex
-\begin{forest} for tree={s sep=28pt, l sep=22pt}
-[\textit{seem}\feat{\textcolor{red}{\sout{u}}\ph: \textcolor{red}{3pl}}, name=probe
-  [\textit{there}, name=there]
-  [\textit{to}, name=to
-    [\textit{be}, name=be
-      [\textit{horses}\feat{\ph: 3pl}, name=goal
-        [\textit{five}, name=five]]
-      [\textit{in}, name=in
-        [\textit{barn}, name=barn
-          [\textit{the}, name=the]]]]]]
-\draw[->, blue, semithick] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
-\path ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=9pt]{1} ([xshift=-4pt]to.west);
-\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, draw=red, text=red, anchor=west] at ([xshift=3pt, yshift=6pt]probe.south east) {2};
+\begin{forest} for tree={s sep=20pt, l sep=20pt}
+[TP, name=tp
+  [DP, name=expl [\textit{there}, roof]]
+  [T\1, name=tb
+    [T\feat{\textcolor{red}{\sout{u}}\ph: \textcolor{red}{3pl}}, name=t]
+    [\vP, name=vp1
+      [\lv \\ \textit{seem}, name=v1]
+      [TP, name=tp2
+        [T \\ \textit{to}, name=t2]
+        [\vP, name=vp2
+          [DP\feat{\ph: 3pl}, name=dp [\textit{five horses}, roof]]
+          [\lv\1, name=vb
+            [\lv \\ \textit{be}, name=v2]
+            [PP, name=pp [\textit{in the barn}, roof]]]]]]]]
+\draw[blue, semithick] ($(t.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- ($(tb.south)!5pt!(t.north)!4pt!90:(t.north)$);
+\draw[blue, semithick] ($(tb.south)!5pt!(vp1.north)!4pt!-90:(vp1.north)$) -- ($(vp1.north)!2pt!(tb.south)!4pt!90:(tb.south)$);
+\draw[blue, semithick] ($(vp1.south)!5pt!(tp2.north)!4pt!-90:(tp2.north)$) -- ($(tp2.north)!2pt!(vp1.south)!4pt!90:(vp1.south)$);
+\draw[blue, semithick] ($(tp2.south)!5pt!(vp2.north)!4pt!-90:(vp2.north)$) -- ($(vp2.north)!2pt!(tp2.south)!4pt!90:(tp2.south)$);
+\draw[->, blue, semithick] ($(vp2.south)!5pt!(dp.north)!4pt!90:(dp.north)$) -- ($(dp.north)!2pt!(vp2.south)!4pt!-90:(vp2.south)$);
+\path ($(vp1.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=8pt]{1} ($(tb.south)!5pt!(vp1.north)!4pt!90:(vp1.north)$);
+\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, draw=red, text=red, anchor=east] at ([xshift=-3pt, yshift=6pt]t.south west) {2};
 \end{forest}
 \xe
 
@@ -42,19 +54,27 @@ This process occurs before a syntax tree is sent to the interfaces -- if it is s
 What is most important for the present thesis is that we can think of Probe-Goal agreement in the following way. For every two elements that agree, we can draw a line between these two elements on the tree:
 
 \ex
-\begin{forest} for tree={s sep=28pt, l sep=22pt}
-[\textit{seem}\feat{u\ph}, name=probe
-  [\textit{there}, name=there]
-  [\textit{to}, name=to
-    [\textit{be}, name=be
-      [\textit{horses}\feat{\ph: 3pl}, name=goal
-        [\textit{five}, name=five]]
-      [\textit{in}, name=in
-        [\textit{barn}, name=barn
-          [\textit{the}, name=the]]]]]]
-\draw[blue, semithick] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
-\fill[blue] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) circle (1.3pt);
-\fill[blue] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$) circle (1.3pt);
+\begin{forest} for tree={s sep=20pt, l sep=20pt}
+[TP, name=tp
+  [DP, name=expl [\textit{there}, roof]]
+  [T\1, name=tb
+    [T\feat{u\ph}, name=t]
+    [\vP, name=vp1
+      [\lv \\ \textit{seem}, name=v1]
+      [TP, name=tp2
+        [T \\ \textit{to}, name=t2]
+        [\vP, name=vp2
+          [DP\feat{\ph: 3pl}, name=dp [\textit{five horses}, roof]]
+          [\lv\1, name=vb
+            [\lv \\ \textit{be}, name=v2]
+            [PP, name=pp [\textit{in the barn}, roof]]]]]]]]
+\draw[blue, semithick] ($(t.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- ($(tb.south)!5pt!(t.north)!4pt!90:(t.north)$);
+\draw[blue, semithick] ($(vp1.north)!2pt!(tb.south)!4pt!90:(tb.south)$) -- ($(tb.south)!5pt!(vp1.north)!4pt!-90:(vp1.north)$);
+\draw[blue, semithick] ($(tp2.north)!2pt!(vp1.south)!4pt!90:(vp1.south)$) -- ($(vp1.south)!5pt!(tp2.north)!4pt!-90:(tp2.north)$);
+\draw[blue, semithick] ($(vp2.north)!2pt!(tp2.south)!4pt!90:(tp2.south)$) -- ($(tp2.south)!5pt!(vp2.north)!4pt!-90:(vp2.north)$);
+\draw[blue, semithick] ($(dp.north)!2pt!(vp2.south)!4pt!-90:(vp2.south)$) -- ($(vp2.south)!5pt!(dp.north)!4pt!90:(dp.north)$);
+\fill[blue] ($(t.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) circle (1.3pt);
+\fill[blue] ($(dp.north)!2pt!(vp2.south)!4pt!-90:(vp2.south)$) circle (1.3pt);
 \end{forest}
 \xe
 

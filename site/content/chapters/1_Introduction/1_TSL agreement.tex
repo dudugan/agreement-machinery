@@ -27,39 +27,56 @@ Here the closest noun to the verb \textit{seems} is \textit{cousins}, which shou
 The way around this is to calculate TSL agreement over dependency trees instead of strings. Then, if we leave only the nouns and verbs on the agreement tier, \textit{bowl} and \textit{seems} are still right next to each other, with \textit{cousins} stranded beneath:
 
 \ex
-\begin{forest} for tree={s sep=28pt}
-[\textit{seems}, name=probe
-  [\textit{quietly}, name=quietly]
-  [\textit{bowl}, name=goal
-    [\textit{the}, name=the]
-    [\textit{bought}, name=bought
-      [\textit{cousins}
-        [\textit{my}, name=my]]]]
-  [\textit{to be thriving}, name=thriving]]
+\begin{forest} for tree={s sep=16pt, l sep=18pt}
+[TP
+  [DP
+    [D \\ \textit{the}]
+    [NP
+      [N \\ \textit{bowl}]
+      [CP
+        [DP [D \\ \textit{my}] [N \\ \textit{cousins}]]
+        [C\1 [\textit{bought}, roof]]]]]
+  [T\1
+    [AdvP \\ \textit{quietly}]
+    [T\1
+      [T \\ \textit{seems}]
+      [TP [\textit{to be thriving}, roof]]]]]
 \end{forest}
 \qquad$\rightarrow$\qquad
 \begin{forest}
-[\textit{seems}
-  [\textit{bowl}
-    [\textit{cousins}]]]
+[TP \\ \textit{seems}
+  [DP \\ \textit{bowl}
+    [DP \\ \textit{cousins}]]]
 \end{forest}
 \xe
 
 Viewed in this way, TSL agreement essentially is a method of removing structure from trees. For every two elements which agree, a tier constructor must remove every node between these elements. This is easier to see with English expletive agreement, where the verb can agree with a lower, embedded noun phrase:
 
 \pex \a There \textbf{seem} to be five \textbf{horses} in the barn. 
-\a \begin{forest} for tree={s sep=28pt, l sep=22pt}
-[\textit{seem}, name=probe
-  [\textit{there}, name=there]
-  [\textcolor{gray}{\sout{\textit{to}}}, name=to
-    [\textcolor{gray}{\sout{\textit{be}}}, name=be
-      [\textit{horses}, name=goal
-        [\textit{five}, name=five]]
-      [\textit{in}, name=in
-        [\textit{barn}, name=barn
-          [\textit{the}, name=the]]]]]]
-\draw[gray, dashed] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
-\draw[gray, dashed] ($(probe.south)!7pt!(to.north)!7pt!90:(to.north)$) to[out=-30, in=90] ([xshift=4pt]to.east) to[out=-90, in=90] ([xshift=4pt]be.east) to[out=-90, in=60] ($(goal.north)!7pt!(be.south)!7pt!-90:(be.south)$);
+\a \begin{forest} for tree={s sep=20pt, l sep=20pt}
+[TP, name=tp
+  [DP, name=expl [\textit{there}, roof]]
+  [\textcolor{gray}{\sout{T$'$}}, name=tb
+    [T, name=t]
+    [\textcolor{gray}{\sout{\textit{v}P}}, name=vp1
+      [\lv \\ \textit{seem}, name=v1]
+      [\textcolor{gray}{\sout{TP}}, name=tp2
+        [T \\ \textit{to}, name=t2]
+        [\textcolor{gray}{\sout{\textit{v}P}}, name=vp2
+          [DP, name=dp [\textit{five horses}, roof]]
+          [\lv\1, name=vb
+            [\lv \\ \textit{be}, name=v2]
+            [PP, name=pp [\textit{in the barn}, roof]]]]]]]]
+\draw[gray, dashed] ($(t.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- ($(tb.south)!5pt!(t.north)!4pt!90:(t.north)$);
+\draw[gray, dashed] ($(vp1.north)!2pt!(tb.south)!4pt!90:(tb.south)$) -- ($(tb.south)!5pt!(vp1.north)!4pt!-90:(vp1.north)$);
+\draw[gray, dashed] ($(tp2.north)!2pt!(vp1.south)!4pt!90:(vp1.south)$) -- ($(vp1.south)!5pt!(tp2.north)!4pt!-90:(tp2.north)$);
+\draw[gray, dashed] ($(vp2.north)!2pt!(tp2.south)!4pt!90:(tp2.south)$) -- ($(tp2.south)!5pt!(vp2.north)!4pt!-90:(vp2.north)$);
+\draw[gray, dashed] ($(dp.north)!2pt!(vp2.south)!4pt!-90:(vp2.south)$) -- ($(vp2.south)!5pt!(dp.north)!4pt!90:(dp.north)$);
+\draw[gray, dashed] ($(t.north)!2pt!(tb.south)!4pt!90:(tb.south)$) -- ($(tb.south)!5pt!(t.north)!4pt!-90:(t.north)$);
+\draw[gray, dashed] ($(vp1.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- ($(tb.south)!5pt!(vp1.north)!4pt!90:(vp1.north)$);
+\draw[gray, dashed] ($(tp2.north)!2pt!(vp1.south)!4pt!-90:(vp1.south)$) -- ($(vp1.south)!5pt!(tp2.north)!4pt!90:(tp2.north)$);
+\draw[gray, dashed] ($(vp2.north)!2pt!(tp2.south)!4pt!-90:(tp2.south)$) -- ($(tp2.south)!5pt!(vp2.north)!4pt!90:(vp2.north)$);
+\draw[gray, dashed] ($(dp.north)!2pt!(vp2.south)!4pt!90:(vp2.south)$) -- ($(vp2.south)!5pt!(dp.north)!4pt!-90:(dp.north)$);
 \end{forest}
 \xe
 

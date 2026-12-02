@@ -1,33 +1,51 @@
 The final trees presented for Probe-Goal agreement and TSL agreement look similar -- the line and the box will always cover the same territory:
 
-\ex
-\begin{forest} for tree={s sep=28pt, l sep=22pt}
-[\textit{seem}\feat{u\ph}, name=probe
-  [\textit{there}, name=there]
-  [\textit{to}, name=to
-    [\textit{be}, name=be
-      [\textit{horses}\feat{\ph: 3pl}, name=goal
-        [\textit{five}, name=five]]
-      [\textit{in}, name=in
-        [\textit{barn}, name=barn
-          [\textit{the}, name=the]]]]]]
-\draw[blue, semithick] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
-\fill[blue] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) circle (1.3pt);
-\fill[blue] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$) circle (1.3pt);
+\pex \a \begin{forest} for tree={s sep=20pt, l sep=20pt}
+[TP, name=tp
+  [DP, name=expl [\textit{there}, roof]]
+  [T\1, name=tb
+    [T\feat{u\ph}, name=t]
+    [\vP, name=vp1
+      [\lv \\ \textit{seem}, name=v1]
+      [TP, name=tp2
+        [T \\ \textit{to}, name=t2]
+        [\vP, name=vp2
+          [DP\feat{\ph: 3pl}, name=dp [\textit{five horses}, roof]]
+          [\lv\1, name=vb
+            [\lv \\ \textit{be}, name=v2]
+            [PP, name=pp [\textit{in the barn}, roof]]]]]]]]
+\draw[blue, semithick] ($(t.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- ($(tb.south)!5pt!(t.north)!4pt!90:(t.north)$);
+\draw[blue, semithick] ($(vp1.north)!2pt!(tb.south)!4pt!90:(tb.south)$) -- ($(tb.south)!5pt!(vp1.north)!4pt!-90:(vp1.north)$);
+\draw[blue, semithick] ($(tp2.north)!2pt!(vp1.south)!4pt!90:(vp1.south)$) -- ($(vp1.south)!5pt!(tp2.north)!4pt!-90:(tp2.north)$);
+\draw[blue, semithick] ($(vp2.north)!2pt!(tp2.south)!4pt!90:(tp2.south)$) -- ($(tp2.south)!5pt!(vp2.north)!4pt!-90:(vp2.north)$);
+\draw[blue, semithick] ($(dp.north)!2pt!(vp2.south)!4pt!-90:(vp2.south)$) -- ($(vp2.south)!5pt!(dp.north)!4pt!90:(dp.north)$);
+\fill[blue] ($(t.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) circle (1.3pt);
+\fill[blue] ($(dp.north)!2pt!(vp2.south)!4pt!-90:(vp2.south)$) circle (1.3pt);
 \end{forest}
-\qquad\qquad
-\begin{forest} for tree={s sep=28pt, l sep=22pt}
-[\textit{seem}, name=probe
-  [\textit{there}, name=there]
-  [\textcolor{gray}{\sout{\textit{to}}}, name=to
-    [\textcolor{gray}{\sout{\textit{be}}}, name=be
-      [\textit{horses}, name=goal
-        [\textit{five}, name=five]]
-      [\textit{in}, name=in
-        [\textit{barn}, name=barn
-          [\textit{the}, name=the]]]]]]
-\draw[gray, dashed] ($(probe.south)!2pt!(to.north)!7pt!-90:(to.north)$) to[out=-40, in=90] ([xshift=-4pt]to.west) to[out=-90, in=90] ([xshift=-4pt]be.west) to[out=-90, in=60] ($(goal.north)!2pt!(be.south)!7pt!90:(be.south)$);
-\draw[gray, dashed] ($(probe.south)!7pt!(to.north)!7pt!90:(to.north)$) to[out=-30, in=90] ([xshift=4pt]to.east) to[out=-90, in=90] ([xshift=4pt]be.east) to[out=-90, in=60] ($(goal.north)!7pt!(be.south)!7pt!-90:(be.south)$);
+\a \begin{forest} for tree={s sep=20pt, l sep=20pt}
+[TP, name=tp
+  [DP, name=expl [\textit{there}, roof]]
+  [\textcolor{gray}{\sout{T$'$}}, name=tb
+    [T, name=t]
+    [\textcolor{gray}{\sout{\textit{v}P}}, name=vp1
+      [\lv \\ \textit{seem}, name=v1]
+      [\textcolor{gray}{\sout{TP}}, name=tp2
+        [T \\ \textit{to}, name=t2]
+        [\textcolor{gray}{\sout{\textit{v}P}}, name=vp2
+          [DP, name=dp [\textit{five horses}, roof]]
+          [\lv\1, name=vb
+            [\lv \\ \textit{be}, name=v2]
+            [PP, name=pp [\textit{in the barn}, roof]]]]]]]]
+\draw[gray, dashed] ($(t.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- ($(tb.south)!5pt!(t.north)!4pt!90:(t.north)$);
+\draw[gray, dashed] ($(vp1.north)!2pt!(tb.south)!4pt!90:(tb.south)$) -- ($(tb.south)!5pt!(vp1.north)!4pt!-90:(vp1.north)$);
+\draw[gray, dashed] ($(tp2.north)!2pt!(vp1.south)!4pt!90:(vp1.south)$) -- ($(vp1.south)!5pt!(tp2.north)!4pt!-90:(tp2.north)$);
+\draw[gray, dashed] ($(vp2.north)!2pt!(tp2.south)!4pt!90:(tp2.south)$) -- ($(tp2.south)!5pt!(vp2.north)!4pt!-90:(vp2.north)$);
+\draw[gray, dashed] ($(dp.north)!2pt!(vp2.south)!4pt!-90:(vp2.south)$) -- ($(vp2.south)!5pt!(dp.north)!4pt!90:(dp.north)$);
+\draw[gray, dashed] ($(t.north)!2pt!(tb.south)!4pt!90:(tb.south)$) -- ($(tb.south)!5pt!(t.north)!4pt!-90:(t.north)$);
+\draw[gray, dashed] ($(vp1.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- ($(tb.south)!5pt!(vp1.north)!4pt!90:(vp1.north)$);
+\draw[gray, dashed] ($(tp2.north)!2pt!(vp1.south)!4pt!-90:(vp1.south)$) -- ($(vp1.south)!5pt!(tp2.north)!4pt!90:(tp2.north)$);
+\draw[gray, dashed] ($(vp2.north)!2pt!(tp2.south)!4pt!-90:(tp2.south)$) -- ($(tp2.south)!5pt!(vp2.north)!4pt!90:(vp2.north)$);
+\draw[gray, dashed] ($(dp.north)!2pt!(vp2.south)!4pt!90:(vp2.south)$) -- ($(vp2.south)!5pt!(dp.north)!4pt!-90:(dp.north)$);
 \end{forest}
 \xe
 
@@ -42,21 +60,27 @@ Second, TSL agreement is \textbf{more restrictive} than Probe-Goal agreement, ru
 The proposal in this thesis aims to capture the benefits of both approaches with a third framework that is simultaneously derivational and local. This framework capitalizes on their shared intuition: an unbroken line between agreeing elements. Under a labelling theory, this unbroken line is really a series of local interactions:\footnote{In this way agreement-as-labelling introduces strict locality in a qualitatively different way from TSL agreement.}
 
 \ex
-\begin{forest} for tree={s sep=28pt, l sep=22pt}
-[\textit{seem}\feat{u\ph}, name=probe
-  [\textit{there}, name=there]
-  [\textit{to}, name=to
-    [\textit{be}, name=be
-      [\textit{horses}\feat{\ph: 3pl}, name=goal
-        [\textit{five}, name=five]]
-      [\textit{in}, name=in
-        [\textit{barn}, name=barn
-          [\textit{the}, name=the]]]]]]
-\draw[blue, semithick] ($(goal.north)!2pt!(be.south)!4pt!90:(be.south)$) -- ($(be.south)!5pt!(goal.north)!4pt!-90:(goal.north)$);
-\path ($(goal.north)!2pt!(be.south)!4pt!90:(be.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=10pt]{1} ($(be.south)!5pt!(goal.north)!4pt!-90:(goal.north)$);
-\draw[blue, semithick] ($(be.north)!2pt!(to.south)!4pt!90:(to.south)$) -- ($(to.south)!2pt!(be.north)!4pt!-90:(be.north)$);
-\path ($(be.north)!2pt!(to.south)!4pt!90:(to.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=10pt]{2} ($(to.south)!2pt!(be.north)!4pt!-90:(be.north)$);
-\draw[blue, semithick] ($(to.north)!2pt!(probe.south)!4pt!-90:(probe.south)$) -- ($(probe.south)!5pt!(to.north)!4pt!90:(to.north)$);
-\path ($(to.north)!2pt!(probe.south)!4pt!-90:(probe.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=10pt]{3} ($(probe.south)!5pt!(to.north)!4pt!90:(to.north)$);
+\begin{forest} for tree={s sep=20pt, l sep=20pt}
+[TP, name=tp
+  [DP, name=expl [\textit{there}, roof]]
+  [T\1, name=tb
+    [T\feat{u\ph}, name=t]
+    [\vP, name=vp1
+      [\lv \\ \textit{seem}, name=v1]
+      [TP, name=tp2
+        [T \\ \textit{to}, name=t2]
+        [\vP, name=vp2
+          [DP\feat{\ph: 3pl}, name=dp [\textit{five horses}, roof]]
+          [\lv\1, name=vb
+            [\lv \\ \textit{be}, name=v2]
+            [PP, name=pp [\textit{in the barn}, roof]]]]]]]]
+\draw[blue, semithick] ($(dp.north)!2pt!(vp2.south)!4pt!90:(vp2.south)$) -- ($(vp2.south)!5pt!(dp.north)!4pt!-90:(dp.north)$);
+\path ($(dp.north)!2pt!(vp2.south)!4pt!90:(vp2.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, left=10pt]{1} ($(vp2.south)!5pt!(dp.north)!4pt!-90:(dp.north)$);
+\draw[blue, semithick] ($(vp2.north)!2pt!(tp2.south)!4pt!-90:(tp2.south)$) -- ($(tp2.south)!5pt!(vp2.north)!4pt!90:(vp2.north)$);
+\path ($(vp2.north)!2pt!(tp2.south)!4pt!-90:(tp2.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=10pt]{2} ($(tp2.south)!5pt!(vp2.north)!4pt!90:(vp2.north)$);
+\draw[blue, semithick] ($(tp2.north)!2pt!(vp1.south)!4pt!-90:(vp1.south)$) -- ($(vp1.south)!5pt!(tp2.north)!4pt!90:(tp2.north)$);
+\path ($(tp2.north)!2pt!(vp1.south)!4pt!-90:(vp1.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=10pt]{3} ($(vp1.south)!5pt!(tp2.north)!4pt!90:(tp2.north)$);
+\draw[blue, semithick] ($(vp1.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- ($(tb.south)!5pt!(vp1.north)!4pt!90:(vp1.north)$);
+\path ($(vp1.north)!2pt!(tb.south)!4pt!-90:(tb.south)$) -- node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, right=10pt]{4} ($(tb.south)!5pt!(vp1.north)!4pt!90:(vp1.north)$);
 \end{forest}
 \xe
