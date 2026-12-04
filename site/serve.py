@@ -28,7 +28,7 @@ def build_pdf():
     env = dict(os.environ)
     tinytex = glob.glob(os.path.expanduser("~/Library/TinyTeX/bin/*")) + glob.glob(os.path.expanduser("~/.TinyTeX/bin/*"))
     env["PATH"] = os.pathsep.join(tinytex + [env.get("PATH", ""), "/Library/TeX/texbin"])
-    missing = [t for t in ("xelatex", "biber") if not shutil.which(t, path=env["PATH"])]
+    missing = [t for t in ("lualatex", "biber") if not shutil.which(t, path=env["PATH"])]
     if missing:
         return False, f"Couldn't find {' or '.join(missing)}.\n\n{INSTALL_HINT}"
     r = subprocess.run([sys.executable, os.path.join(ROOT, "thesis", "build.py")], cwd=ROOT, env=env,

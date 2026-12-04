@@ -1,0 +1,69 @@
+%% linguistics.sty
+%% Generic linguistics tools: numbered examples (expex), glosses, trees (forest).
+%% Put your own, essay-specific macros in macros.tex instead of here.
+\ProvidesPackage{styles/linguistics}
+
+\RequirePackage{iftex}
+\RequirePackage{expex}
+\RequirePackage[linguistics]{forest}
+\RequirePackage{enumitem}
+\RequirePackage{draftfigure}
+\RequirePackage{bm}
+\RequirePackage{stmaryrd}  % \llbracket \rrbracket for denotations
+
+% expex / unicode-math fix: unicode-math redefines \gla at document start
+\ifLuaTeX
+  \let\oldgla\gla
+  \AtBeginDocument{\let\gla\oldgla}
+\fi
+
+% expex spacing
+\lingset{interpartskip=0pt,
+         aboveexskip=0.4\baselineskip,
+         belowexskip=0.5\baselineskip,
+         labeloffset=.5em,
+         aboveglftskip=-1pt}
+
+% Tighter lists
+\setlist[itemize]{itemsep=0pt}
+\setlist[enumerate]{itemsep=0pt}
+
+% TikZ (loaded by forest)
+\usetikzlibrary{calc, bending, arrows}
+\tikzset{%
+  every tree node/.style={align=center,anchor=north},
+  level distance=20pt,
+  sibling distance=1.5\baselineskip,
+  >=stealth'}
+
+% Vertically align trees inside expex examples
+\def\upp{\leavevmode\vadjust{\vspace{-\baselineskip}}\newline}
+
+% Common shorthands
+\let\tok\textsc          % \tok{agent}   -> small caps
+\def\lex#1{\emph{#1}}    % \lex{herself} -> object-language italics
+\def\den#1{\ensuremath{\llbracket\,\text{#1}\,\rrbracket}} % \den{Alice runs}
+
+% IPA
+%  \textipa{[\textprimstress SIp]}  TIPA notation; works with LuaLaTeX AND pdfLaTeX.
+%  \ipa{[ˈʃɪp]}                     type Unicode IPA directly; LuaLaTeX only.
+%                                   (Cochineal lacks many IPA symbols, so \ipa
+%                                   switches to Charis SIL, included in TeX Live.)
+% (tipa itself is loaded by yalesenioressay.cls, before the fonts.)
+\ifPDFTeX
+  \newcommand\ipa[1]{%
+    \PackageError{linguistics}{\string\ipa\space needs LuaLaTeX}{%
+      Either switch the compiler to LuaLaTeX, or write the transcription^^J%
+      in TIPA notation with \string\textipa{...} instead.}}
+\else
+  \newfontfamily\ipafont{CharisSIL}[Extension=.ttf, UprightFont=*-Regular,
+    ItalicFont=*-Italic, BoldFont=*-Bold, BoldItalicFont=*-BoldItalic,
+    Scale=MatchLowercase]
+  \newcommand\ipa[1]{{\ipafont #1}}
+\fi
+
+% Keep a block together on one page
+\def\begnobreak{\par\nobreak\vfil\penalty0\vfilneg\vtop\bgroup}
+\def\endnobreak{\par\xdef\tpd{\the\prevdepth}\egroup\prevdepth=\tpd}
+
+\endinput

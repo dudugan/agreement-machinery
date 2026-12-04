@@ -1,14 +1,17 @@
 # Every TeX Live package the PDF build uses: the same set as the TinyTeX install it was tested with.
 # (GitHub installs these; tlmgr skips any that are already part of TinyTeX.)
-amscls amsfonts amsmath atbegshi atveryend auxhook babel biber biblatex biblatex-unified bibtex 
-bigintcalc bitset bookmark booktabs caption charissil cm csquotes dehyph dvipdfmx dvips ec 
-elocalloc enumitem environ epstopdf epstopdf-pkg etex etexcmds etoolbox euenc expex extractbb 
-fancyhdr fancyvrb filehook firstaid float fontspec forest fp framed geometry gettitlestring 
-glyphlist graphics graphics-cfg graphics-def helvetic hycolor hyperref hyph-utf8 hyphen-base iftex 
-inconsolata infwarerr inlinedef intcalc knuth-lib kpathsea kvdefinekeys kvoptions kvsetkeys 
-l3kernel l3packages latex latex-bin latex-fonts latexconfig latexmk letltxmacro listings lm lm-math 
-logreq ltxcmds mdwtools microtype modes multirow natbib newunicodechar paracol pdfescape pdftex 
-pdftexcmds pgf pgfopts plain psnfss pst-node pst-tools pstricks refcount rerunfilecheck setspace 
-stringenc symbol tex tex-ini-files texlive-scripts texlive-scripts-extra times tipa titlesec 
-tocloft tools trimspaces ucharclasses ulem unicode-data unicode-math uniquecounter url xcolor xetex 
-xetexconfig xkeyval xpatch xstring xunicode zapfding 
+alegreya amscls amsfonts amsmath anyfontsize atbegshi atveryend auxhook babel biber biblatex
+biblatex-unified bibtex bigintcalc bitset bookmark booktabs boondox caption carlisle charissil
+cleveref cm cochineal colortbl csquotes ctablestack datetime2 datetime2-english dehyph draftfigure
+dvipdfmx dvips ec elocalloc enumitem environ epigraph epstopdf epstopdf-pkg etex etexcmds etoolbox
+expex extractbb fancyhdr fancyvrb filehook firstaid float fontaxes fontspec forest fp framed
+geometry gettitlestring glyphlist graphics graphics-cfg graphics-def helvetic hologo hycolor
+hyperref hyph-utf8 hyphen-base iftex inconsolata infwarerr inlinedef intcalc kastrup knuth-lib
+kpathsea kvdefinekeys kvoptions kvsetkeys l3kernel l3packages latex latex-bin latex-fonts
+latexconfig latexmk letltxmacro listings lm lm-math logreq ltxcmds lua-uni-algos lualibs luaotfload
+luatex luatexbase mathalpha mathtools mdwtools memoir microtype modes multirow mweights natbib newtx
+newunicodechar oberdiek paracol pdfescape pdftex pdftexcmds pgf pgfopts physics plain psnfss
+pst-node pst-tools pstricks refcount rerunfilecheck setspace siunitx stmaryrd stringenc symbol tex
+tex-ini-files texlive-scripts texlive-scripts-extra times tipa titlesec titling tocloft tools
+tracklang trimspaces txfonts ucharclasses ulem unicode-data unicode-math uniquecounter url wrapfig
+xcolor xkeyval xpatch xstring zapfding

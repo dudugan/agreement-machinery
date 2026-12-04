@@ -1,13 +1,13 @@
-%% preamble.tex: packages and definitions for the PDF edition (compiled with XeLaTeX).
+%% preamble.tex: additions to the Yale senior essay class (yalesenioressay.cls) for the PDF edition
+%% (compiled with LuaLaTeX). The class already loads the fonts (Cochineal, Alegreya Sans), amsmath,
+%% xcolor, hyperref, cleveref, csquotes, biblatex (Unified Style Sheet, author-year), and through
+%% styles/linguistics.sty expex, forest, TikZ, enumitem, stmaryrd and \ipafont (Charis SIL).
 %% The chapters themselves are the same .tex files the website reads; site-only commands
 %% (\textfeat, \comment, nodestream forms, minted code) get plain LaTeX meanings here, and
 %% \headchain is turned into TikZ by build.py before compiling.
 
-\usepackage{fontspec}                 % Latin Modern: the Computer Modern look, with Unicode input
 \usepackage{newunicodechar}
-%% IPA and other phonetic characters Latin Modern lacks (ː, ʕ, ɛ, ʃ, …) come from Charis SIL
-\newfontfamily\ipafont{CharisSIL}[Extension=.ttf, UprightFont=*-Regular, ItalicFont=*-Italic,
-  BoldFont=*-Bold, BoldItalicFont=*-BoldItalic, Scale=MatchLowercase]
+%% IPA and other phonetic characters Cochineal lacks (ː, ʕ, ɛ, ʃ, …) are set in Charis SIL (\ipafont)
 \input{ipachars}  % written by build.py: one \newunicodechar line per phonetic character the text uses
 \newunicodechar{√}{\ensuremath{\surd}}
 \newunicodechar{ˆ}{\^{}}
@@ -17,31 +17,24 @@
 \newunicodechar{✓}{\ding{51}}
 \newunicodechar{→}{\ensuremath{\rightarrow}}
 
-\usepackage{amsmath,amssymb}
 \usepackage{xspace}
 \usepackage{pifont}
 \usepackage[normalem]{ulem}
 \usepackage{multicol}
 \usepackage{paracol}
-\usepackage{enumitem}
-\usepackage{xcolor}
 \usepackage{listings}
 
 %% examples and glosses
-\usepackage{expex}
 \lingset{belowglpreambleskip=0pt, aboveglftskip=0pt, everygla=, everyglb=, everyglft=}
 \gathertags   % lets \gref / \getref point forward and across chapters (needs two LaTeX runs)
 
 %% trees and diagrams
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,patterns,positioning,calc}
-\usepackage[linguistics]{forest}
+\usetikzlibrary{arrows.meta,patterns,positioning}
 \forestset{default preamble={for tree={align=center, parent anchor=south, child anchor=north, font=\linespread{1}\selectfont}}}
 
-%% references
-\usepackage{csquotes}
-\usepackage[backend=biber, style=unified, natbib=true, maxcitenames=2]{biblatex}
-\usepackage[hidelinks]{hyperref}
+%% citation commands the chapters use that the Unified Style Sheet files don't define
+\providecommand{\citealt}{\cite}
+\providecommand{\citeyearpar}{\parencite*}
 
 %% the website draws arrows in its teal; a printed thesis is all black
 \colorlet{blue}{black}
@@ -61,14 +54,10 @@
 \lstset{basicstyle=\small\ttfamily, columns=fullflexible, keepspaces=true, breaklines=true,
   frame=single, rulecolor=\color{black!25}, xleftmargin=1em, xrightmargin=1em,
   commentstyle=\itshape\color{black!60}, keywordstyle=\bfseries, showstringspaces=false}
-\lstnewenvironment{minted}[1]{\singlespacing\lstset{language=#1}}{}
+\lstnewenvironment{minted}[1]{\lstset{language=#1}}{}
 
 %% a chapter's "Tl;dr" summary
 \renewenvironment{abstract}{\begin{quote}\small\itshape}{\end{quote}}
-
-%% trees, diagrams and examples are set single-spaced inside the double-spaced text
-\tikzset{every node/.append style={font=\linespread{1}\selectfont}}
-\lingset{everyex={\setstretch{1}}}
 
 %% examples are numbered (1), (2), … afresh in each chapter, as on the website
 \AddToHook{cmd/chapter/before}{\global\excnt=1\relax}

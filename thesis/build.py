@@ -4,11 +4,12 @@
 
 The structure comes from site/content/chapters/ (see site/pages.py): each numbered folder is a \\chapter (its
 0.tex is the chapter's opening text) and each of its numbered files a \\section titled
-by its file name (headings inside a file move down one level). abstract.tex becomes yale-thesis's abstract page.
+by its file name (headings inside a file move down one level). abstract.tex becomes the Abstract chapter in the front matter.
 Every part and file appears, so the contents match the website's (part 2, file 3 is section 2.3);
 an undrafted file is just its heading and "Not yet drafted."
-The user's preamble (site/content/macros.tex) is loaded as is, and thesis/preamble.tex supplies the packages.
-Needs XeLaTeX and biber (TeX Live / TinyTeX).
+The layout is the Yale senior essay template (yalesenioressay.cls, with styles/, bibliography/ and assets/);
+thesis/preamble.tex adds what the chapters need, and the user's own macros (site/content/macros.tex) are loaded as is.
+Needs LuaLaTeX and biber (TeX Live / TinyTeX).
 """
 import json, os, re, shutil, subprocess, sys
 
@@ -20,13 +21,15 @@ OUT = os.path.join(ROOT, "site", "agreement-machinery.pdf")
 
 TITLE_PAGE = {
     "title": "Agreement Machinery",
-    "subtitle": "An Independent Study and Thesis Project",
     "author": "David Garsten",
     "advisor": "Robert Frank",
-    "department": "Department of Linguistics",
-    "institution": "Yale University",
-    "date": "2027",
+    "department": "Linguistics",   # printed as "Department of Linguistics"
+    "degree": "Bachelor of Arts",
+    "date": "2027",                # under "Yale University" on the title page
+    "year": "2027",                # on the cover and the colophon
 }
+
+TEMPLATE = ["yalesenioressay.cls", "preamble.tex", "styles", "bibliography", "assets"]  # copied into the build folder
 
 
 def front_matter(src):
@@ -272,8 +275,12 @@ def main():
         OUT = os.path.abspath(sys.argv[2])
     manifest = json.load(open(mpath))
     os.makedirs(BUILD, exist_ok=True)
-    for f in ["am-thesis.cls", "preamble.tex"]:
-        shutil.copy(os.path.join(HERE, f), BUILD)
+    for f in TEMPLATE:
+        src = os.path.join(HERE, f)
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(BUILD, f), dirs_exist_ok=True)
+        else:
+            shutil.copy(src, BUILD)
     shutil.copy(os.path.join(SITE, manifest["bibliography"]), os.path.join(BUILD, "refs.bib"))
     shutil.copy(os.path.join(SITE, manifest["macros"]), os.path.join(BUILD, "macros.tex"))
 
@@ -305,32 +312,42 @@ def main():
     abstract_tex = ""
     if abstract and os.path.exists(os.path.join(SITE, abstract)):  # shown even while empty, so its place is visible
         write(abstract, "abstract")
-        abstract_tex = r"\begin{thesisabstract}\input{abstract}\end{thesisabstract}"
+        abstract_tex = r"\chapter{Abstract}" + "\n" + r"\input{abstract}"
 
-    # phonetic characters Latin Modern doesn't have: set them in Charis SIL (see preamble.tex)
+    # phonetic characters Cochineal doesn't have: set them in Charis SIL (see preamble.tex)
     text = "".join(open(os.path.join(BUILD, f), encoding="utf-8").read() for f in os.listdir(BUILD) if f.endswith(".tex"))
     ipa = sorted({c for c in text if 0x0250 <= ord(c) <= 0x02FF or 0x1D00 <= ord(c) <= 0x1DBF})
     open(os.path.join(BUILD, "ipachars.tex"), "w", encoding="utf-8").write(
         "".join(f"\\newunicodechar{{{c}}}{{{{\\ipafont {c}}}}}\n" for c in ipa))
 
     tp = TITLE_PAGE
-    main_tex = rf"""\documentclass{{am-thesis}}
-\input{{preamble}}
-\input{{macros}}
+    # the user's \newcommands win over same-named commands the class's packages define (physics's \tr, …)
+    macros_src = open(os.path.join(BUILD, "macros.tex"), encoding="utf-8").read()
+    mine = sorted(set(re.findall(r"^[^%\n]*?\\newcommand\*?\{?(\\[A-Za-z]+|\\.)", macros_src, re.M)))
+    clear = "".join(rf"\let{m}\relax" for m in mine)
+    main_tex = rf"""\documentclass{{yalesenioressay}}
 \addbibresource{{refs.bib}}
+\input{{preamble}}
+{clear}
+\input{{macros}}
 \title{{{tp['title']}}}
-\subtitle{{{tp['subtitle']}}}
 \author{{{tp['author']}}}
 \advisor{{{tp['advisor']}}}
 \department{{{tp['department']}}}
-\institution{{{tp['institution']}}}
+\degree{{{tp['degree']}}}
 \date{{{tp['date']}}}
+\submissionyear{{{tp['year']}}}
 \begin{{document}}
+\frontmatter
+\makecover
+\makecolophon
+\maketitlepage
 {abstract_tex}
-\maketitle
-\begin{{singlespace}}\tableofcontents\end{{singlespace}}
+\tableofcontents
+\mainmatter
 {chr(10).join(body)}
-\begin{{singlespace}}\printbibliography[heading=bibintoc,title={{The Bibliography}}]\end{{singlespace}}
+\sloppy
+\printbibliography[heading=bibintoc,title={{The Bibliography}}]
 \end{{document}}
 """
     open(os.path.join(BUILD, "thesis.tex"), "w", encoding="utf-8").write(main_tex)
@@ -341,11 +358,11 @@ def main():
             log = os.path.join(BUILD, "thesis.log")
             tail = (open(log, encoding="utf-8", errors="replace").read()[-6000:] if os.path.exists(log) else "") + "\n--- output ---\n" + (r.stdout + r.stderr)[-3000:]
             sys.exit(f"{' '.join(cmd)} failed:\n{tail}")
-    xe = ["xelatex", "-interaction=nonstopmode", "-halt-on-error", "thesis.tex"]
-    run(*xe)
+    tex = ["lualatex", "-interaction=nonstopmode", "-halt-on-error", "thesis.tex"]
+    run(*tex)
     run("biber", "thesis")
-    run(*xe)
-    run(*xe)
+    run(*tex)
+    run(*tex)
     shutil.copy(os.path.join(BUILD, "thesis.pdf"), OUT)
     print(f"wrote {OUT}")
 
